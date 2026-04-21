@@ -44,7 +44,7 @@ if tracking_uri:
 dataset = build_examples_from_file("data/all.json")
 
 module = NL2PLNModule()
-checkpoint_path = Path("programs/simba_all2_gepa.json")
+checkpoint_path = Path("programs/simba_all.json")
 if checkpoint_path.exists():
     module.load(str(checkpoint_path))
 else:
@@ -58,7 +58,7 @@ teleprompter = SIMBA(
 )
 
 module = teleprompter.compile(module,trainset=dataset,)
-module.save(f"programs/simba_all3.json")
+module.save(f"programs/simba_all.json")
 
 #for i in range(0,2):
 #

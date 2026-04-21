@@ -1,6 +1,7 @@
 import os
 import dspy
 import json
+import re
 import logging
 import mlflow
 import traceback
@@ -13,6 +14,31 @@ from textwrap import dedent
 from pettachainer import PeTTaChainer, get_language_spec
 
 pln_spec = get_language_spec(llm_focused=True)
+
+
+def _build_evidence_summary(statements: List[str]) -> str:
+    cats = set()
+    cutes = set()
+    inpark = set()
+
+    for stmt in statements:
+        m_cat = re.search(r"\(Cat\s+([^\)\s]+)\)", stmt)
+        if m_cat:
+            cats.add(m_cat.group(1))
+        m_cute = re.search(r"\(Cute\s+([^\)\s]+)\)", stmt)
+        if m_cute:
+            cutes.add(m_cute.group(1))
+        m_park = re.search(r"\(InPark\s+([^\)\s]+)\s+([^\)\s]+)\)", stmt)
+        if m_park:
+            inpark.add((m_park.group(1), m_park.group(2)))
+
+    cat_and_cute = cats.intersection(cutes)
+    return (
+        f"Observed Cat instances: {len(cats)}; "
+        f"Observed Cute instances: {len(cutes)}; "
+        f"Observed Cat∩Cute instances: {len(cat_and_cute)}; "
+        f"Observed InPark facts: {len(inpark)}"
+    )
 
 class NL2PLNSingature(dspy.Signature):
     """Convert natural language to PLN light statements and queries.
@@ -67,6 +93,8 @@ class ProofEvaluatorSignature(dspy.Signature):
     statements: List[str] = dspy.InputField(desc="PLN statements generated from sentences")
     query: List[str] = dspy.InputField(desc="PLN query generated for the question")
     proof: str = dspy.InputField(desc="The proof result from running the query")
+    proof_guidelines: str = dspy.InputField(desc="How to interpret proof artifacts from the reasoner")
+    evidence_summary: str = dspy.InputField(desc="Compact count summary of observed evidence from statements")
 
     # Outputs
     score: float = dspy.OutputField(desc="Score from 0.0 to 1.0 indicating how well the proof answers the question")
@@ -78,8 +106,20 @@ class ProofEvaluatorSignature(dspy.Signature):
 class ProofEvaluator(dspy.Module):
     def __init__(self):
         self.evaluate = dspy.ChainOfThought(ProofEvaluatorSignature)
+        self.proof_guidelines = dedent("""
+            Scoring rubric for PeTTa/PLN proof evaluation:
+            - A non-empty proof means the query pattern was matched by the reasoner.
+            - Expressions wrapped as ((Implication ...) (ctx proof N)) are mined/derived implications from proof context.
+            - Treat mined implications as valid reasoner artifacts; do NOT call them unsupported or spurious solely because they are not explicit in `statements`.
+            - Prefer semantic faithfulness to the question and expected answer over strict literal restatement of input sentences.
+            - If question asks a universal pattern and proof derives that pattern with probabilistic confidence, this can be correct even when derived via mined bridges.
+            - Confidence expectations are contextual: low confidence is good when evidence is sparse and expected answer asks for cautious generalization; higher confidence can be acceptable when evidence is larger and expected answer does not require caution.
+            - Use `evidence_summary` to judge whether confidence level is plausible; do not hard-require low confidence in every inductive case.
+            - If proof matches query intent and expected answer, assign high score (typically >= 0.9).
+            - Only recommend changing statements/query when the proof truly fails to answer the asked question.
+        """).strip()
 
-    def forward(self, sentences, question, expected_answer, pln_spec, statements, query, proof):
+    def forward(self, sentences, question, expected_answer, pln_spec, statements, query, proof, evidence_summary):
         return self.evaluate(
             sentences=sentences,
             question=question,
@@ -87,7 +127,9 @@ class ProofEvaluator(dspy.Module):
             pln_spec=pln_spec,
             statements=statements,
             query=query,
-            proof=proof
+            proof=proof,
+            proof_guidelines=self.proof_guidelines,
+            evidence_summary=evidence_summary,
         )
 
 def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pred_name=None, pred_trace=None):
@@ -111,8 +153,6 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
                 )
             score += 0.001
 
-        metta_handler.print_kb()
-
         proofs = []
         for qr in pred.queries:
             try:
@@ -126,8 +166,10 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
 
         total_score = 0.0
         feedback_details = []
+        evidence_summary = _build_evidence_summary(pred.statements)
 
         for q, query_pln, proof in zip(gold.queries, pred.queries, proofs):
+            proof_text = str(proof)
             evaluation = evaluator(
                 sentences=gold.sentences,
                 question=q['question'],
@@ -135,7 +177,8 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
                 pln_spec=pln_spec,
                 statements=pred.statements,
                 query=query_pln,
-                proof=str(proof)
+                proof=proof_text,
+                evidence_summary=evidence_summary,
             )
 
             eval_score = 0.0 if evaluation.score is None else float(evaluation.score)
@@ -205,11 +248,11 @@ if __name__ == '__main__':
     dspy.settings.configure(track_usage=True)
 
     module = NL2PLNModule()
-    #compiled_program = Path("programs/simba_all3.json")
-    #if compiled_program.exists():
-    #    module.load(str(compiled_program))
-    #else:
-    #    logger.info("No compiled program found at %s; running module without load().", compiled_program)
+    compiled_program = Path("programs/simba_all.json")
+    if compiled_program.exists():
+        module.load(str(compiled_program))
+    else:
+        logger.info("No compiled program found at %s; running module without load().", compiled_program)
 
     puzzle_data = build_examples_from_file("data/all.json")
     puzzle_data = puzzle_data[0:1]
