@@ -25,49 +25,33 @@ spend.  Useful for measuring parse-success rate before deciding whether
 to spend judge quota on a full eval.
 
 A per-program pln_spec can be set with `path:spec_path` syntax on the
-positional argument.  Programs without an explicit spec fall back to
-the global `--pln-spec-file` if given, or otherwise leave nl2pln.pln_spec
-as currently set (default empty).  This makes it easy to evaluate each
-program against the spec it was trained with, side by side, in one run.
+positional argument. Programs without an explicit spec fall back to the
+global `--pln-spec-file` if given, or otherwise use the LLM spec shipped by
+the pinned PeTTaChainer package.
 
 Usage:
-  # Compare two programs, each with its training-time pln_spec
+  # Compare programs with the pinned PeTTaChainer package spec
   python scripts/eval_program.py \
-      programs/simba_all_sig.json \
-      programs/simba_all_instruct_analysis.json:bootstrap/chainer_analysis.txt \
-      --dataset data/all.json
-  # (simba_all_sig.json runs with whatever nl2pln.pln_spec is currently set to)
-
-  # Force both programs to use the same pln_spec (deployment-fair):
-  python scripts/eval_program.py \
-      programs/simba_all_sig.json \
-      programs/simba_all_instruct_analysis.json \
-      --pln-spec-file bootstrap/chainer_analysis.txt \
+      programs/simba_all.json programs/simba_generated_deepseek.json \
       --dataset data/all.json
 
-  # Mix and match — global default + per-program override
+  # Deliberately override the package spec for an experiment
   python scripts/eval_program.py \
-      programs/simba_all_sig.json:LLM_RULE_SPEC.md \
-      programs/simba_all_instruct_analysis.json \
+      programs/simba_all.json \
       --pln-spec-file bootstrap/chainer_analysis.txt \
       --dataset data/all.json
 
   # Include the un-optimized baseline alongside saved programs
   python scripts/eval_program.py \
-      programs/simba_all_instruct_analysis.json \
-      --baseline --instruction-file instructions.md \
-      --pln-spec-file bootstrap/chainer_analysis.txt \
-      --dataset data/eval.json
+      programs/simba_all.json --baseline --dataset data/all.json
 
   # Syntax-only (no judge LM) — much cheaper, surfaces parse-success rate
   python scripts/eval_program.py \
-      programs/simba_all_instruct_analysis.json:bootstrap/chainer_analysis.txt \
-      --dataset data/eval.json --syntax-only
+      programs/simba_all.json --dataset data/all.json --syntax-only
 
   # Limit to first N examples for a quick smoke test
   python scripts/eval_program.py \
-      programs/simba_all_instruct_analysis.json:bootstrap/chainer_analysis.txt \
-      --dataset data/eval.json --limit 10
+      programs/simba_all.json --dataset data/all.json --limit 10
 """
 import argparse
 import json
@@ -109,11 +93,10 @@ def parse_args():
     )
     p.add_argument(
         "--pln-spec-file", default=None,
-        help="Default pln_spec file for programs without a per-program override "
-             "(e.g. bootstrap/chainer_analysis.txt).  pln_spec is a module-level global, "
-             "so it's reset before each program's evaluation.  If neither this "
-             "flag nor a per-program override is given, nl2pln.pln_spec is left "
-             "as currently set (default empty).",
+        help="Optional pln_spec override for programs without a per-program "
+             "override. If omitted, use the LLM spec shipped by the pinned "
+             "PeTTaChainer package. The module-level value is reset before "
+             "each program's evaluation.",
     )
     p.add_argument(
         "--dataset", required=True,
@@ -563,7 +546,10 @@ def main():
             # section.  Re-inject it so the LM still sees the spec.
             m._inject_pln_spec()
             print(f"  Baseline instruction overridden from {instr_path}")
-        programs.append(("baseline", m, None, args.pln_spec_file or "(empty)"))
+        programs.append((
+            "baseline", m, None,
+            args.pln_spec_file or "(PeTTaChainer package default)",
+        ))
     for entry in args.program_paths:
         path_str, spec_path = _parse_program_entry(entry)
         path_obj = pathlib.Path(path_str)
@@ -572,7 +558,10 @@ def main():
         m = NL2PLNModule()
         m.load(str(path_obj))
         spec_content = _read_spec(spec_path)
-        spec_label = spec_path or args.pln_spec_file or "(empty)"
+        spec_label = (
+            spec_path or args.pln_spec_file
+            or "(PeTTaChainer package default)"
+        )
         programs.append((path_obj.stem, m, spec_content, spec_label))
 
     # Evaluate each program (resetting pln_spec to its per-program value first)

@@ -52,10 +52,8 @@ def main():
     lm_kwargs["max_tokens"] = args.max_tokens
     dspy.configure(lm=dspy.LM(args.model, **lm_kwargs))
 
-    # Set the pln_spec the bundled program was optimized against
-    # (PeTTaChainer's LLM_RULE_SPEC.md, accessed via get_language_spec).
-    # If you swap the program for one trained against bootstrap/chainer_analysis.txt
-    # or any other spec, set nl2pln.pln_spec accordingly here.
+    # NL2PLN already defaults to this package-owned spec. Set it explicitly in
+    # the example to make the deployed program/chainer contract visible.
     nl2pln.pln_spec = get_language_spec(llm_focused=True)
 
     # Hand-coded single-puzzle example.

@@ -9,8 +9,9 @@ distribution.
 
 ## Prerequisites
 
-- Python ≥ 3.10
+- Python 3.10.16 for the reproducible training environment
 - SWI-Prolog ≥ 9.3 (required by PeTTa)
+- uv 0.11.29
 
 ## Install
 
@@ -19,54 +20,51 @@ Clone this repo and sync its dependencies:
 ```bash
 git clone https://github.com/rTreutlein/NL2PLN.git
 cd NL2PLN
-uv sync
+uv sync --locked
 ```
 
 `uv sync` installs PeTTaChainer directly from its GitHub repository; no sibling
-checkout is required.
+checkout is required. Direct dependencies, the PeTTaChainer Git revision, the
+training Python version, and uv itself are pinned; `uv.lock` fixes the complete
+transitive environment, including PeTTa.
 
-## Pipeline
+## Training
 
-The full optimization workflow:
+Fresh optimization runs use `data/all.json` by default and take their PLN
+surface-language specification directly from the exact pinned PeTTaChainer
+package. No sibling checkout or bootstrap generation is required.
 
-1. **Bootstrap** — analyze the chainer's source code and enumerate the
-   linguistic phenomena the parser must handle.  Produces
-   `bootstrap/chainer_analysis.txt` (the `pln_spec` downstream stages
-   consume) and `bootstrap/linguistic_phenomena.txt`. This optional regeneration
-   step needs a local PeTTaChainer source checkout; normal installation and use
-   rely on the GitHub dependency installed by `uv sync`.
+Four DSPy teleprompters are available:
 
-   ```bash
-   python src/bootstrap_chainer.py --chainer ../PeTTaChainer
-   ```
+```bash
+python src/simba.py             # SIMBA — append rules to instruction
+python src/gepa_opt.py          # GEPA — reflective instruction rewriting
+python src/bootstrapfewshot.py  # BootstrapFewShot — demos only
+python src/mipro.py             # MIPROv2 — instructions + demos jointly
+```
 
-2. **Generate and split training data** — synthesize per-phenomenon training
-   examples (NL sentences + question/expected-answer pairs) using a
-   generator + verifier LLM, then reserve one example per phenomenon for
-   evaluation. Produces disjoint `data/train.json` and `data/eval.json` files.
+Each accepts `--dataset` and `--pln-spec-file` for deliberate overrides. By
+default, neither is necessary.
 
-   ```bash
-   python src/generate_data.py
-   python scripts/build_eval_set.py
-   ```
+Evaluate a saved program against the same established dataset:
 
-3. **Optimize** — train an NL→PLN program.  Four DSPy teleprompters
-   are available; pick one (`--help` on each shows the full flag
-   surface):
+```bash
+python scripts/eval_program.py programs/simba.json --dataset data/all.json
+```
 
-   ```bash
-   python src/simba.py             # SIMBA — append rules to instruction
-   python src/gepa_opt.py          # GEPA — reflective instruction rewriting
-   python src/bootstrapfewshot.py  # BootstrapFewShot — demos only
-   python src/mipro.py             # MIPROv2 — instructions + demos jointly
-   ```
+## Optional bootstrap pipeline
 
-4. **Evaluate** — score one or more programs on a dataset, with
-   per-program `pln_spec` selection:
+The merged bootstrap and synthetic-data pipeline remains available for future
+experiments. It can analyze a local chainer checkout, generate a linguistic
+phenomenon mapping, synthesize examples, and build disjoint generated splits:
 
-   ```bash
-   python scripts/eval_program.py programs/simba.json --dataset data/eval.json
-   ```
+```bash
+python src/bootstrap_chainer.py --chainer ../PeTTaChainer
+python src/generate_data.py
+python scripts/build_eval_set.py
+```
+
+These generated artifacts are not used by the default training commands.
 
 ## Deploying an optimized program
 

@@ -54,8 +54,8 @@ def parse_args():
                         "effort (reasoning tokens count against this budget).  "
                         "Symptom of too-low: empty pred.statements/pred.queries → "
                         "puzzles land in hard_zero.")
-    p.add_argument("--dataset", default="data/train.json",
-                   help="Path to dataset JSON (default: generated training split)")
+    p.add_argument("--dataset", default="data/all.json",
+                   help="Training dataset path (default: data/all.json)")
     p.add_argument("--max-bootstrapped-demos", type=int, default=4,
                    help="Maximum demos to bootstrap from successful training trajectories")
     p.add_argument("--max-labeled-demos", type=int, default=0,
@@ -69,9 +69,9 @@ def parse_args():
     p.add_argument("--instruction-file", default="",
                    help="File whose contents become the signature instruction "
                         "(empty string to use the baseline NL2PLNSignature instruction)")
-    p.add_argument("--pln-spec-file", default="bootstrap/chainer_analysis.txt",
-                   help="File whose contents become the pln_spec input value "
-                        "(empty string leaves nl2pln.pln_spec as currently set, default empty)")
+    p.add_argument("--pln-spec-file", default="",
+                   help="Optional pln_spec override file; by default use the "
+                        "LLM spec shipped by the pinned PeTTaChainer package")
     p.add_argument("--input", default=None,
                    help="Optional checkpoint to seed the module before bootstrapping")
     p.add_argument("--output", default="programs/bootstrap_fewshot.json",

@@ -60,8 +60,8 @@ def parse_args():
                         "against this budget).  Symptom of too-low: empty "
                         "pred.statements/pred.queries → puzzles land in hard_zero.")
     # ---- data ----
-    p.add_argument("--dataset", default="data/train.json",
-                   help="Training dataset path (default: generated training split)")
+    p.add_argument("--dataset", default="data/all.json",
+                   help="Training dataset path (default: data/all.json)")
     p.add_argument("--valset", default=None,
                    help="Optional separate validation set path.  If unset, MIPROv2 "
                         "splits the trainset internally.")
@@ -88,9 +88,9 @@ def parse_args():
     p.add_argument("--instruction-file", default="",
                    help="File whose contents become the starting signature instruction "
                         "(empty string to use the baseline NL2PLNSignature instruction)")
-    p.add_argument("--pln-spec-file", default="bootstrap/chainer_analysis.txt",
-                   help="File whose contents become the pln_spec input value "
-                        "(empty string leaves nl2pln.pln_spec as currently set, default empty)")
+    p.add_argument("--pln-spec-file", default="",
+                   help="Optional pln_spec override file; by default use the "
+                        "LLM spec shipped by the pinned PeTTaChainer package")
     p.add_argument("--input", default=None,
                    help="Optional checkpoint to seed the module before optimization")
     p.add_argument("--output", default="programs/mipro.json",

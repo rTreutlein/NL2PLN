@@ -5,11 +5,14 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "dspy>=3.1.3",
-    "mlflow>=3.6.0",
-    "pytest>=9.0.1",
+    "dspy==3.2.1",
+    "mlflow==3.14.0",
+    "pytest==9.1.1",
     "pettachainer",
 ]
 
+[tool.uv]
+required-version = "==0.11.29"
+
 [tool.uv.sources]
-pettachainer = { git = "https://github.com/rTreutlein/PeTTaChainer.git", branch = "typecheck-v2-strict" }
+pettachainer = { git = "https://github.com/rTreutlein/PeTTaChainer.git", rev = "64951f48cdeae7102468c85dabf8d42d2ef91d6d" }

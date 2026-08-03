@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 import dspy
 import nl2pln
+from pettachainer import get_language_spec
 
 
 class _FakeChainer:
@@ -76,3 +77,16 @@ def test_difficulty_metric_runs_every_query_in_group(monkeypatch):
 def test_evidence_summary_is_domain_independent():
     summary = nl2pln._build_evidence_summary(["a", "a", "b"])
     assert summary == "Observed PLN statements: 3; unique statements: 2"
+
+
+def test_default_pln_spec_comes_from_pinned_pettachainer_package():
+    expected = get_language_spec(llm_focused=True)
+    assert nl2pln.pln_spec == expected
+
+    module = nl2pln.NL2PLNModule()
+    instructions = [
+        predictor.signature.instructions
+        for _, predictor in module.named_predictors()
+    ]
+    assert instructions
+    assert all(expected in instruction for instruction in instructions)

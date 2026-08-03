@@ -10,19 +10,13 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 from textwrap import dedent
-from pettachainer import PeTTaChainer
+from pettachainer import PeTTaChainer, get_language_spec
 
-# Module-level pln_spec.  Defaults to empty; callers (optimizer scripts,
-# eval_program.py, usage_example.py, etc.) set this from a chainer-
-# specific spec file (e.g. bootstrap/chainer_analysis.txt produced by
-# bootstrap_chainer.py) before constructing NL2PLNModule.  The content
-# is injected into the signature instruction (system-prompt slot) at
-# module construction and after every load(), so the LM still sees the
-# spec but it's rendered once per call rather than once per demo —
-# whereas storing pln_spec per-call as an InputField bloated prompts
-# at inference (e.g. 6 demos × 28KB = 173KB of duplicated content per
-# call).
-pln_spec = ""
+# Use the exact LLM-facing specification shipped by the pinned PeTTaChainer
+# dependency. Callers may still override this module-level value before
+# constructing or loading a program. The content is injected into the
+# signature instruction once per call rather than copied into every demo.
+pln_spec = get_language_spec(llm_focused=True)
 
 # Markers bracketing the auto-injected pln_spec section in the
 # signature instruction.  Used to make injection idempotent (re-

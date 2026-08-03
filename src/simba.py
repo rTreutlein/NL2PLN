@@ -38,8 +38,8 @@ def parse_args():
                         "reasoning models at high effort (reasoning tokens count "
                         "against this budget).  Symptom of too-low: empty "
                         "pred.statements/pred.queries → puzzles land in hard_zero.")
-    p.add_argument("--dataset", default="data/train.json",
-                   help="Training dataset path (default: generated training split)")
+    p.add_argument("--dataset", default="data/all.json",
+                   help="Training dataset path (default: data/all.json)")
     p.add_argument("--num-threads", type=int, default=10,
                    help="Parallel LM calls during optimization")
     p.add_argument("--bsize", type=int, default=8,
@@ -55,9 +55,9 @@ def parse_args():
     p.add_argument("--instruction-file", default="",
                    help="File whose contents become the signature instruction "
                         "(empty string to use the baseline NL2PLNSignature instruction)")
-    p.add_argument("--pln-spec-file", default="bootstrap/chainer_analysis.txt",
-                   help="File whose contents become the pln_spec input value "
-                        "(empty string leaves nl2pln.pln_spec as currently set, default empty)")
+    p.add_argument("--pln-spec-file", default="",
+                   help="Optional pln_spec override file; by default use the "
+                        "LLM spec shipped by the pinned PeTTaChainer package")
     p.add_argument("--input", default=None,
                    help="Optional checkpoint to resume from; ignored silently if the file does not exist")
     p.add_argument("--output", default="programs/simba.json",
