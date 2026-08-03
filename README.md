@@ -1,10 +1,13 @@
-To install, clone this repo as well as the dependencies:
+To install, clone this repo and sync its dependencies:
 
 ```bash
-git clone https://github.com/patham9/PeTTa.git
-git clone https://github.com/rTreutlein/PeTTaChainer.git
 git clone https://github.com/rTreutlein/NL2PLN.git
+cd NL2PLN
+uv sync
 ```
+
+`uv sync` installs PeTTaChainer directly from its GitHub repository; no sibling
+checkout is required.
 
 Have a look at `src/usage_example.py` for how to use the model.
 
