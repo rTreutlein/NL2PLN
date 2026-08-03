@@ -12,4 +12,4 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-pettachainer = { path = "../PeTTaChainer", editable = true }
+pettachainer = { git = "https://github.com/rTreutlein/PeTTaChainer.git", branch = "typecheck-v2-strict" }

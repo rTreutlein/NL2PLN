@@ -1,4 +1,4 @@
-from pettachainer.pettachainer import PeTTaChainer
+from pettachainer import PeTTaChainer
 from nl2pln import NL2PLNModule
 
 import dspy
