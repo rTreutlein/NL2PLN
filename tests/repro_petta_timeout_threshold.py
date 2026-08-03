@@ -22,7 +22,7 @@ QUERIES = [
 ]
 
 
-def run_once(depth: int, timeout_sec: float | None) -> None:
+def run_once(steps: int, timeout_sec: float | None) -> None:
     chainer = PeTTaChainer()
 
     print("--- add_atom timings ---")
@@ -32,11 +32,11 @@ def run_once(depth: int, timeout_sec: float | None) -> None:
         dt = time.perf_counter() - t0
         print(f"{dt:.4f}s | {stmt}")
 
-    print(f"\n--- query timings (depth={depth}, timeout={timeout_sec}) ---")
+    print(f"\n--- query timings (steps={steps}, timeout={timeout_sec}) ---")
     for i, query in enumerate(QUERIES, start=1):
         t0 = time.perf_counter()
         try:
-            res = chainer.query(query, depth=depth, timeout_sec=timeout_sec)
+            res = chainer.query(query, steps=steps, timeout_sec=timeout_sec)
             dt = time.perf_counter() - t0
             print(f"Q{i}: {dt:.4f}s | ok | result_len={len(res)}")
             print(res)
@@ -47,7 +47,7 @@ def run_once(depth: int, timeout_sec: float | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--depth", type=int, default=10, help="Query depth")
+    parser.add_argument("--steps", type=int, default=10, help="Query expansion budget")
     parser.add_argument(
         "--timeout",
         type=float,
@@ -57,7 +57,7 @@ def main() -> None:
     args = parser.parse_args()
 
     timeout: float | None = None if args.timeout <= 0 else args.timeout
-    run_once(depth=args.depth, timeout_sec=timeout)
+    run_once(steps=args.steps, timeout_sec=timeout)
 
 
 if __name__ == "__main__":

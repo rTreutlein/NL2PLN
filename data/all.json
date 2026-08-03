@@ -6,7 +6,7 @@
     "queries": [
       {
         "question": "Are all cats cute?",
-        "expected_answer": "Answer should be Yes as all cats we know about are cute. But confidence shoulbe be low as we only have a few examples to generalizing to all cats is tricky."
+        "expected_answer": "The answer should be yes because all cats we know about are cute, but confidence should be low because only a few examples support generalizing to all cats."
       },
       {
         "question": "Is there any cute cat in the park?",

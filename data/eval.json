@@ -1,0 +1,3030 @@
+[
+  {
+    "sentences": [
+      "Mira is a violinist.",
+      "The small case beside the piano is an instrument case."
+    ],
+    "queries": [
+      {
+        "question": "What is Mira?",
+        "expected_answer": "Mira is a violinist.",
+        "constraints": null
+      },
+      {
+        "question": "What is the small case beside the piano?",
+        "expected_answer": "It is an instrument case.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Entity classification and type membership",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Dr. Keiko Tanaka examined a rescued otter at Northbay Clinic.",
+      "A volunteer named Felix carried the otter into the exam room."
+    ],
+    "queries": [
+      {
+        "question": "Who examined the rescued otter?",
+        "expected_answer": "Dr. Keiko Tanaka examined the rescued otter.",
+        "constraints": [
+          "If the surface name is preserved, include an ordinary (Name entity \"Keiko Tanaka\") fact with truth value (STV 1.0 1.0).",
+          "Use a binary relation fact for the examination relation between Dr. Keiko Tanaka and the rescued otter."
+        ]
+      },
+      {
+        "question": "Where did Dr. Keiko Tanaka examine the rescued otter?",
+        "expected_answer": "Dr. Keiko Tanaka examined the rescued otter at Northbay Clinic.",
+        "constraints": [
+          "If the surface name is preserved, include an ordinary (Name entity \"Northbay Clinic\") fact with truth value (STV 1.0 1.0).",
+          "Use a binary relation fact for the location relation between the examination and Northbay Clinic."
+        ]
+      },
+      {
+        "question": "Who carried the otter into the exam room?",
+        "expected_answer": "Felix carried the otter into the exam room.",
+        "constraints": [
+          "If the surface name is preserved, include an ordinary (Name entity \"Felix\") fact with truth value (STV 1.0 1.0).",
+          "Use a binary relation fact for the carrying relation between Felix and the otter."
+        ]
+      }
+    ],
+    "phenomenon": "Named entities and proper reference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Juniper is a rescue dog.",
+      "The rescue dog found the red scarf near the creek."
+    ],
+    "queries": [
+      {
+        "question": "Who found the red scarf?",
+        "expected_answer": "Juniper.",
+        "constraints": null
+      },
+      {
+        "question": "What is Juniper?",
+        "expected_answer": "A rescue dog.",
+        "constraints": null
+      },
+      {
+        "question": "Where was the red scarf found?",
+        "expected_answer": "Near the creek.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Common nouns and sortal constraints",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mira bought a small ceramic bowl at the market.",
+      "The bowl seems chipped along one edge."
+    ],
+    "queries": [
+      {
+        "question": "What size is the bowl?",
+        "expected_answer": "The bowl is small.",
+        "constraints": null
+      },
+      {
+        "question": "What material is the bowl?",
+        "expected_answer": "The bowl is ceramic.",
+        "constraints": null
+      },
+      {
+        "question": "How does the bowl seem along one edge?",
+        "expected_answer": "The bowl seems chipped along one edge.",
+        "constraints": [
+          "The target property fact for 'seems chipped' should use an STV with either strength strictly between 0.0 and 1.0 or confidence strictly between 0.0 and 1.0, not STV 1.0 1.0."
+        ]
+      }
+    ],
+    "phenomenon": "Properties and attributes",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The survey estimated the ridge trail to be 11 kilometers long, with possible values of 10, 11, or 12 kilometers weighted 0.2, 0.5, and 0.3.",
+      "Any hike longer than 9 kilometers is rated long by the club."
+    ],
+    "queries": [
+      {
+        "question": "What length values did the survey assign to the ridge trail?",
+        "expected_answer": "10, 11, or 12 kilometers, weighted 0.2, 0.5, and 0.3.",
+        "constraints": [
+          "The uncertain trail length values 10, 11, and 12 with weights 0.2, 0.5, and 0.3 must be represented using ParticleFromPairs, not PointMass.",
+          "The trail length values must be represented as a distribution term inside a proposition, not as STV strength."
+        ]
+      },
+      {
+        "question": "Is the ridge trail rated long by the club?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "The predicate long for the ridge trail must be derived by an Implication whose Premises include GreaterThan applied to the trail's length distribution and the threshold 9.",
+          "The uncertain length distribution must use ParticleFromPairs rather than PointMass."
+        ]
+      },
+      {
+        "question": "What length threshold makes a hike long for the club?",
+        "expected_answer": "Longer than 9 kilometers.",
+        "constraints": [
+          "The threshold 9 must appear as a numeric argument in GreaterThan, not be baked into a predicate name."
+        ]
+      }
+    ],
+    "phenomenon": "Gradable properties and degree",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The trail through Pine Hollow is public.",
+      "A locked gate marks the private road beside it."
+    ],
+    "queries": [
+      {
+        "question": "Which path is public?",
+        "expected_answer": "The trail through Pine Hollow.",
+        "constraints": null
+      },
+      {
+        "question": "Is the road beside the trail private?",
+        "expected_answer": "Yes, the road beside the trail is private.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Non-gradable and categorical properties",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The cracked wheel is part of the delivery cart.",
+      "A mechanic rolled the delivery cart into the garage."
+    ],
+    "queries": [
+      {
+        "question": "What is the cracked wheel part of?",
+        "expected_answer": "The delivery cart.",
+        "constraints": [
+          "If a relational noun licenses role/type inferences, use an `Implication` with shared variables in `Premises` and `Conclusions` rather than a single monolithic predicate only."
+        ]
+      },
+      {
+        "question": "Which part of the delivery cart is cracked?",
+        "expected_answer": "The wheel.",
+        "constraints": [
+          "If a relational noun licenses role/type inferences, use an `Implication` with shared variables in `Premises` and `Conclusions` rather than a single monolithic predicate only."
+        ]
+      },
+      {
+        "question": "Where did a mechanic roll the delivery cart?",
+        "expected_answer": "Into the garage.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Relational nouns and inherent relations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mira owns three bicycles: a red commuter bike, a folding bike, and a blue mountain bike.",
+      "The folding bike has a brass bell."
+    ],
+    "queries": [
+      {
+        "question": "How many bicycles does Mira own?",
+        "expected_answer": "Mira owns three bicycles.",
+        "constraints": [
+          "Derive the count 3 for Mira's owned bicycles using FoldAll or FoldAllValue; do not encode the numeral only in a predicate name such as HasThreeBicycles."
+        ]
+      },
+      {
+        "question": "Who owns the folding bike?",
+        "expected_answer": "Mira owns the folding bike.",
+        "constraints": null
+      },
+      {
+        "question": "What does the folding bike have?",
+        "expected_answer": "The folding bike has a brass bell.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Possession and ownership",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the clinic, the morning receptionist was Jonah Patel.",
+      "The person who unlocked the front door was the morning receptionist.",
+      "Dr. Rivera was not Jonah Patel."
+    ],
+    "queries": [
+      {
+        "question": "Who unlocked the front door?",
+        "expected_answer": "Jonah Patel.",
+        "constraints": [
+          "True co-reference should normally be represented by reusing the same entity constant."
+        ]
+      },
+      {
+        "question": "Who was the morning receptionist?",
+        "expected_answer": "Jonah Patel.",
+        "constraints": [
+          "True co-reference should normally be represented by reusing the same entity constant."
+        ]
+      },
+      {
+        "question": "Was Dr. Rivera Jonah Patel?",
+        "expected_answer": "No, Dr. Rivera was not Jonah Patel.",
+        "constraints": [
+          "Do not use unsupported built-ins such as `=`, `Equal`, or `Distinct` unless they are ordinary application-defined predicates with explicit rules."
+        ]
+      }
+    ],
+    "phenomenon": "Identity, equality, and distinctness",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A red kite floated above the soccer field after lunch.",
+      "No children stood under the kite."
+    ],
+    "queries": [
+      {
+        "question": "What floated above the soccer field?",
+        "expected_answer": "A red kite.",
+        "constraints": [
+          "Existential assertion for the red kite should introduce a fresh constant and assert facts about it.",
+          "Existential question should use a query variable to retrieve the object that floated above the soccer field."
+        ]
+      },
+      {
+        "question": "Did any children stand under the kite?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Do not use Not to mean “not found”; the absence of children under the kite should be licensed by the explicit sentence.",
+          "Not may be used only as truth complement over an inner expression that has evidence."
+        ]
+      }
+    ],
+    "phenomenon": "Existence and absence",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A courier delivered a blue envelope to the front desk.",
+      "The courier asked the receptionist for a signature."
+    ],
+    "queries": [
+      {
+        "question": "Who asked the receptionist for a signature?",
+        "expected_answer": "The courier.",
+        "constraints": null
+      },
+      {
+        "question": "What did the courier deliver to the front desk?",
+        "expected_answer": "A blue envelope.",
+        "constraints": null
+      },
+      {
+        "question": "Where did the courier deliver the blue envelope?",
+        "expected_answer": "To the front desk.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Definiteness and indefiniteness",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the office tour, the manager stopped beside the east conference room after passing the print alcove.",
+      "She opened the conference-room door and said, \"Here is where the budget meeting starts.\""
+    ],
+    "queries": [
+      {
+        "question": "Where does the budget meeting start?",
+        "expected_answer": "The budget meeting starts in the east conference room.",
+        "constraints": [
+          "Do not assert facts about literal constants such as `this`, `that`, `here`, or `there` unless the application explicitly defines them; resolve them to concrete constants first."
+        ]
+      },
+      {
+        "question": "What did the manager pass before stopping?",
+        "expected_answer": "The manager passed the print alcove.",
+        "constraints": [
+          "Do not assert facts about literal constants such as `this`, `that`, `here`, or `there` unless the application explicitly defines them; resolve them to concrete constants first."
+        ]
+      },
+      {
+        "question": "Which door did the manager open?",
+        "expected_answer": "The manager opened the conference-room door.",
+        "constraints": [
+          "Do not assert facts about literal constants such as `this`, `that`, `here`, or `there` unless the application explicitly defines them; resolve them to concrete constants first."
+        ]
+      }
+    ],
+    "phenomenon": "Demonstratives and deixis",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the bakery counter, four cupcakes were displayed on a tray, and butter was melting in a small pan."
+    ],
+    "queries": [
+      {
+        "question": "How many cupcakes were displayed?",
+        "expected_answer": "Four cupcakes.",
+        "constraints": [
+          "Count-noun numerical examples should use individual cupcake entities plus FoldAll/FoldAllValue when deriving the count of 4."
+        ]
+      },
+      {
+        "question": "What was melting in the small pan?",
+        "expected_answer": "Butter.",
+        "constraints": [
+          "Mass/substance quantity examples should represent butter as a distribution-valued term, not as STV strength."
+        ]
+      },
+      {
+        "question": "Where were the cupcakes displayed?",
+        "expected_answer": "On a tray.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Mass nouns, count nouns, and substance reference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The blue ribbon is exactly 2 meters long.",
+      "The red ribbon is about 3 meters long."
+    ],
+    "queries": [
+      {
+        "question": "How long is the blue ribbon?",
+        "expected_answer": "The blue ribbon is exactly 2 meters long.",
+        "constraints": [
+          "Exact measurement for the blue ribbon should use a distribution term like (PointMass 2) inside the length proposition.",
+          "The exact measurement proposition should have a separate truth value such as (STV 1.0 1.0)."
+        ]
+      },
+      {
+        "question": "How long is the red ribbon?",
+        "expected_answer": "The red ribbon is about 3 meters long.",
+        "constraints": [
+          "Approximate measurement for the red ribbon should use ParticleFromNormal or ParticleFromPairs centered around 3."
+        ]
+      },
+      {
+        "question": "Is the red ribbon longer than 2 meters?",
+        "expected_answer": "Yes, the red ribbon is about 3 meters long, so it is longer than 2 meters.",
+        "constraints": [
+          "Comparison of the red ribbon's length against 2 meters should use GreaterThan over distributions."
+        ]
+      }
+    ],
+    "phenomenon": "Measures, units, and quantities",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Three cyclists waited at the red gate before sunrise.",
+      "One cyclist carried a yellow repair kit."
+    ],
+    "queries": [
+      {
+        "question": "How many cyclists waited at the red gate?",
+        "expected_answer": "Three cyclists.",
+        "constraints": [
+          "Numeral-driven plural example should introduce three cyclist individuals or derive count 3 with FoldAll/FoldAllValue; do not represent plurality solely by a plural predicate name."
+        ]
+      },
+      {
+        "question": "Where did three cyclists wait?",
+        "expected_answer": "At the red gate.",
+        "constraints": [
+          "Numeral-driven plural example should introduce three cyclist individuals or derive count 3 with FoldAll/FoldAllValue; do not represent plurality solely by a plural predicate name."
+        ]
+      },
+      {
+        "question": "How many cyclists carried a yellow repair kit?",
+        "expected_answer": "One cyclist.",
+        "constraints": [
+          "Singular example should introduce one cyclist individual or derive count 1 with FoldAll/FoldAllValue when answering the count."
+        ]
+      }
+    ],
+    "phenomenon": "Plurality and number",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The three interns, Priya, Omar, and Lin, carried one heavy crate together.",
+      "Each intern labeled a separate clipboard."
+    ],
+    "queries": [
+      {
+        "question": "Who labeled a clipboard?",
+        "expected_answer": "Priya, Omar, and Lin each labeled a clipboard.",
+        "constraints": [
+          "Distributive reading of 'Each intern labeled a separate clipboard' should use an Implication with a member variable shared between Premises and Conclusions."
+        ]
+      },
+      {
+        "question": "Did each intern carry one heavy crate alone?",
+        "expected_answer": "No, the three interns carried one heavy crate together.",
+        "constraints": [
+          "Collective reading of 'The three interns carried one heavy crate together' should represent the intern group as an entity or event participant, not automatically assert that every intern carried the crate alone."
+        ]
+      },
+      {
+        "question": "What did the three interns carry together?",
+        "expected_answer": "They carried one heavy crate together.",
+        "constraints": [
+          "Collective reading of 'The three interns carried one heavy crate together' should represent the intern group as an entity or event participant, not automatically assert the carrying predicate of every member."
+        ]
+      }
+    ],
+    "phenomenon": "Collective and distributive readings",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A lunch tray contains a sandwich, an apple, and two oatmeal cookies.",
+      "The sandwich includes tomato slices and cheddar cheese."
+    ],
+    "queries": [
+      {
+        "question": "What does the lunch tray contain?",
+        "expected_answer": "A sandwich, an apple, and two oatmeal cookies.",
+        "constraints": null
+      },
+      {
+        "question": "What does the sandwich include?",
+        "expected_answer": "Tomato slices and cheddar cheese.",
+        "constraints": null
+      },
+      {
+        "question": "How many oatmeal cookies are on the lunch tray?",
+        "expected_answer": "Two.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Part-whole and meronymy",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Every checked suitcase on Flight 482 is part of the cargo load.",
+      "Niko's red suitcase is a checked suitcase on Flight 482."
+    ],
+    "queries": [
+      {
+        "question": "Is Niko's red suitcase part of the cargo load?",
+        "expected_answer": "Yes, Niko's red suitcase is part of the cargo load.",
+        "constraints": [
+          "Use an Implication with shared variable: Premises include CheckedSuitcaseOnFlight482 $x; Conclusions include PartOfCargoLoad $x; do not use ForAll."
+        ]
+      },
+      {
+        "question": "What is part of the cargo load?",
+        "expected_answer": "Niko's red suitcase is part of the cargo load.",
+        "constraints": [
+          "Use an Implication with shared variable: Premises include CheckedSuitcaseOnFlight482 $x; Conclusions include PartOfCargoLoad $x; do not use ForAll."
+        ]
+      }
+    ],
+    "phenomenon": "Set membership and inclusion",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Crows usually gather near the old fountain at dusk.",
+      "The black bird on the railing is a crow."
+    ],
+    "queries": [
+      {
+        "question": "Where does the black bird on the railing usually gather at dusk?",
+        "expected_answer": "Near the old fountain.",
+        "constraints": [
+          "Typical or defeasible generics should use a rule truth value (STV s c) where either 0.0 < s < 1.0 or 0.0 < c < 1.0."
+        ]
+      },
+      {
+        "question": "What kind of bird is on the railing?",
+        "expected_answer": "The black bird on the railing is a crow.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Generic statements and kind reference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mira handed the silver compass to Jonah during the hike.",
+      "Jonah tucked the compass into his backpack."
+    ],
+    "queries": [
+      {
+        "question": "Who handed the silver compass to Jonah?",
+        "expected_answer": "Mira",
+        "constraints": null
+      },
+      {
+        "question": "What did Mira hand to Jonah?",
+        "expected_answer": "the silver compass",
+        "constraints": null
+      },
+      {
+        "question": "Where did Jonah tuck the compass?",
+        "expected_answer": "into his backpack",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Actions and events with thematic roles",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Maya repaired the bicycle in the garage.",
+      "The bicycle belongs to her younger brother."
+    ],
+    "queries": [
+      {
+        "question": "Who repaired the bicycle?",
+        "expected_answer": "Maya",
+        "constraints": null
+      },
+      {
+        "question": "What did Maya repair?",
+        "expected_answer": "the bicycle",
+        "constraints": null
+      },
+      {
+        "question": "Whose bicycle did Maya repair?",
+        "expected_answer": "her younger brother's bicycle",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Agent and patient relations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Maya mailed the signed contract to the city clerk.",
+      "The courier collected the contract from Maya's office."
+    ],
+    "queries": [
+      {
+        "question": "What did Maya mail?",
+        "expected_answer": "the signed contract",
+        "constraints": null
+      },
+      {
+        "question": "Who received the signed contract?",
+        "expected_answer": "the city clerk",
+        "constraints": null
+      },
+      {
+        "question": "Where did the courier collect the contract from?",
+        "expected_answer": "Maya's office",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Themes, recipients, sources, and goals",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Maya opened the jammed drawer with a butter knife.",
+      "After the drawer opened, she took out a stack of napkins."
+    ],
+    "queries": [
+      {
+        "question": "What did Maya use to open the jammed drawer?",
+        "expected_answer": "a butter knife",
+        "constraints": null
+      },
+      {
+        "question": "Who opened the jammed drawer?",
+        "expected_answer": "Maya",
+        "constraints": null
+      },
+      {
+        "question": "What did Maya take out after the drawer opened?",
+        "expected_answer": "a stack of napkins",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Instruments and means",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Omar brought his daughter Nadia along on the train ride to Harbor City.",
+      "Nadia carried a red backpack."
+    ],
+    "queries": [
+      {
+        "question": "Who did Omar bring along on the train ride?",
+        "expected_answer": "His daughter Nadia.",
+        "constraints": null
+      },
+      {
+        "question": "Where was the train ride going?",
+        "expected_answer": "To Harbor City.",
+        "constraints": null
+      },
+      {
+        "question": "What did Nadia carry?",
+        "expected_answer": "A red backpack.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Comitative and accompaniment relations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The junior mechanic tightened the wheel bolts firmly.",
+      "After the test drive, the inspector spoke approvingly about the repair."
+    ],
+    "queries": [
+      {
+        "question": "How did the junior mechanic tighten the wheel bolts?",
+        "expected_answer": "Firmly.",
+        "constraints": null
+      },
+      {
+        "question": "Who spoke approvingly about the repair?",
+        "expected_answer": "The inspector.",
+        "constraints": null
+      },
+      {
+        "question": "What did the inspector speak about approvingly?",
+        "expected_answer": "The repair.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Manner and adverbial modification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the morning shift, the baker melted the chocolate in a small pan.",
+      "When someone melts chocolate, the chocolate becomes liquid."
+    ],
+    "queries": [
+      {
+        "question": "Who melted the chocolate?",
+        "expected_answer": "the baker",
+        "constraints": [
+          "Represent the general entailment from melting chocolate to the chocolate being liquid with an Implication rule from the melt-event predicate to the liquid result-state predicate."
+        ]
+      },
+      {
+        "question": "What became liquid?",
+        "expected_answer": "the chocolate",
+        "constraints": [
+          "Represent the general entailment from melting chocolate to the chocolate being liquid with an Implication rule from the melt-event predicate to the liquid result-state predicate."
+        ]
+      },
+      {
+        "question": "When did the baker melt the chocolate?",
+        "expected_answer": "during the morning shift",
+        "constraints": [
+          "Represent the event time as an ordinary temporal predicate such as AtTime, and represent the melt-to-liquid entailment with an Implication rule."
+        ]
+      }
+    ],
+    "phenomenon": "Result states and change of state",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Professor Almeida has a silver key in her coat pocket.",
+      "The archive door is locked."
+    ],
+    "queries": [
+      {
+        "question": "What does Professor Almeida have in her coat pocket?",
+        "expected_answer": "Professor Almeida has a silver key in her coat pocket.",
+        "constraints": null
+      },
+      {
+        "question": "Is the archive door locked?",
+        "expected_answer": "Yes, the archive door is locked.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Stative predicates and states",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Nadia sent a package to her brother.",
+      "A package was sent to Nadia's brother by Nadia."
+    ],
+    "queries": [
+      {
+        "question": "Who sent a package?",
+        "expected_answer": "Nadia sent a package.",
+        "constraints": [
+          "Active and passive paraphrases should produce the same role-bearing proposition or event-role facts; do not swap agent and patient because of surface order."
+        ]
+      },
+      {
+        "question": "What was sent to Nadia's brother?",
+        "expected_answer": "A package was sent to Nadia's brother.",
+        "constraints": [
+          "Active and passive paraphrases should produce the same role-bearing proposition or event-role facts; do not swap agent and patient because of surface order."
+        ]
+      },
+      {
+        "question": "Who received the package?",
+        "expected_answer": "Nadia's brother received the package.",
+        "constraints": [
+          "Active and passive paraphrases should produce the same role-bearing proposition or event-role facts; do not swap agent and patient because of surface order."
+        ]
+      }
+    ],
+    "phenomenon": "Voice and argument alternations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Whenever the goalkeeper slips and the field is muddy, the visiting team scores.",
+      "In the final minute, the goalkeeper slipped, and the field was muddy."
+    ],
+    "queries": [
+      {
+        "question": "Which team scored in the final minute?",
+        "expected_answer": "The visiting team scored.",
+        "constraints": [
+          "Causal generalization should use an Implication with cause conditions in Premises: goalkeeper slips and field is muddy; and effect in Conclusions: visiting team scores."
+        ]
+      },
+      {
+        "question": "Why did the visiting team score?",
+        "expected_answer": "Because the goalkeeper slipped and the field was muddy.",
+        "constraints": [
+          "Causal generalization should use an Implication with cause conditions in Premises: goalkeeper slips and field is muddy; and effect in Conclusions: visiting team scores."
+        ]
+      }
+    ],
+    "phenomenon": "Causation",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A signed waiver allows the kayaking group to launch from the north dock.",
+      "High wind prevents the rental boats from leaving the harbor."
+    ],
+    "queries": [
+      {
+        "question": "What allows the kayaking group to launch from the north dock?",
+        "expected_answer": "A signed waiver.",
+        "constraints": [
+          "Enablement rules should use Implication from the signed waiver condition to an ability or allowed predicate for the kayaking group launching from the north dock."
+        ]
+      },
+      {
+        "question": "What prevents the rental boats from leaving the harbor?",
+        "expected_answer": "High wind.",
+        "constraints": [
+          "Prevention should not use Not as negation-as-failure; represent high wind as an explicit prevention predicate for the rental boats leaving the harbor."
+        ]
+      },
+      {
+        "question": "Can the kayaking group launch from the north dock?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Enablement rules should use Implication from the signed waiver condition to an ability or allowed predicate for the kayaking group launching from the north dock."
+        ]
+      }
+    ],
+    "phenomenon": "Enablement and prevention",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara soaked the beans overnight so that they would cook faster at lunch.",
+      "She also labeled the jar to avoid confusing it with the lentils."
+    ],
+    "queries": [
+      {
+        "question": "Why did Mara soak the beans overnight?",
+        "expected_answer": "So that they would cook faster at lunch.",
+        "constraints": null
+      },
+      {
+        "question": "What did Mara label the jar to avoid?",
+        "expected_answer": "Confusing it with the lentils.",
+        "constraints": null
+      },
+      {
+        "question": "Who soaked the beans overnight?",
+        "expected_answer": "Mara.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Purpose and intended result",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "In the studio, Mara placed the easel behind the gray stool.",
+      "The paint tray rests under the easel."
+    ],
+    "queries": [
+      {
+        "question": "What is behind the gray stool?",
+        "expected_answer": "The easel.",
+        "constraints": null
+      },
+      {
+        "question": "Where is the paint tray?",
+        "expected_answer": "Under the easel.",
+        "constraints": null
+      },
+      {
+        "question": "Where did Mara place the easel?",
+        "expected_answer": "Behind the gray stool in the studio.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Spatial relations and location",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "After leaving the greenhouse, Nikhil cycled along the river path toward the stone mill."
+    ],
+    "queries": [
+      {
+        "question": "Where did Nikhil leave from?",
+        "expected_answer": "the greenhouse",
+        "constraints": null
+      },
+      {
+        "question": "What path did Nikhil cycle along?",
+        "expected_answer": "the river path",
+        "constraints": null
+      },
+      {
+        "question": "Where did Nikhil cycle toward?",
+        "expected_answer": "the stone mill",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Motion, path, and direction",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the trail survey, the ranger recorded the waterfall as about 2.4 miles from the north gate.",
+      "The picnic meadow is exactly 1.6 miles from the north gate."
+    ],
+    "queries": [
+      {
+        "question": "How far is the picnic meadow from the north gate?",
+        "expected_answer": "1.6 miles.",
+        "constraints": [
+          "Represent the picnic-meadow-to-north-gate distance as a distribution term like (DistanceDist picnic_meadow north_gate (PointMass 1.6)), not as STV strength."
+        ]
+      },
+      {
+        "question": "What was recorded as about 2.4 miles from the north gate?",
+        "expected_answer": "The waterfall.",
+        "constraints": [
+          "Represent the waterfall-to-north-gate approximate distance as a distribution term using ParticleFromNormal centered near 2.4."
+        ]
+      },
+      {
+        "question": "Is the waterfall farther from the north gate than the picnic meadow?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Use GreaterThan over distance distributions for the waterfall-to-north-gate and picnic-meadow-to-north-gate distances.",
+          "The waterfall distance should be represented with ParticleFromNormal centered near 2.4, and the picnic meadow distance with PointMass 1.6."
+        ]
+      }
+    ],
+    "phenomenon": "Distance and spatial measurement",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the winter break, the youth choir rehearsed every Friday evening.",
+      "Their final rehearsal happened on January 5 at the town library."
+    ],
+    "queries": [
+      {
+        "question": "When did the youth choir rehearse during the winter break?",
+        "expected_answer": "Every Friday evening.",
+        "constraints": null
+      },
+      {
+        "question": "When did their final rehearsal happen?",
+        "expected_answer": "On January 5.",
+        "constraints": null
+      },
+      {
+        "question": "Where did their final rehearsal happen?",
+        "expected_answer": "At the town library.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Temporal location and calendrical reference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mira simmered the tomato sauce for 45 minutes.",
+      "Afterward, she let the sauce rest on the counter for 10 minutes."
+    ],
+    "queries": [
+      {
+        "question": "How long did Mira simmer the tomato sauce?",
+        "expected_answer": "45 minutes",
+        "constraints": [
+          "Numeric durations should be represented as distribution-valued terms, not as STV strength."
+        ]
+      },
+      {
+        "question": "What rested on the counter for 10 minutes?",
+        "expected_answer": "the tomato sauce",
+        "constraints": [
+          "Numeric durations should be represented as distribution-valued terms, not as STV strength."
+        ]
+      },
+      {
+        "question": "Did the tomato sauce rest on the counter for 10 minutes?",
+        "expected_answer": "Yes",
+        "constraints": [
+          "Numeric durations should be represented as distribution-valued terms, not as STV strength."
+        ]
+      }
+    ],
+    "phenomenon": "Temporal duration and intervals",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Nikhil submitted the budget report after Priya finished the forecast.",
+      "Priya finished the forecast during the lunch break."
+    ],
+    "queries": [
+      {
+        "question": "Who finished the forecast before Nikhil submitted the budget report?",
+        "expected_answer": "Priya.",
+        "constraints": null
+      },
+      {
+        "question": "When did Priya finish the forecast?",
+        "expected_answer": "During the lunch break.",
+        "constraints": null
+      },
+      {
+        "question": "Did Nikhil submit the budget report after the forecast was finished?",
+        "expected_answer": "Yes.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Temporal ordering and sequencing",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At sunrise, the maintenance crew inspected the bridge.",
+      "The same crew is repairing the west railing this afternoon.",
+      "The city will reopen the bridge on Friday."
+    ],
+    "queries": [
+      {
+        "question": "When did the maintenance crew inspect the bridge?",
+        "expected_answer": "at sunrise",
+        "constraints": null
+      },
+      {
+        "question": "What is the crew repairing this afternoon?",
+        "expected_answer": "the west railing",
+        "constraints": null
+      },
+      {
+        "question": "Will the city reopen the bridge on Friday?",
+        "expected_answer": "yes",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Tense",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara is stirring the soup while the timer ticks.",
+      "She has chopped the carrots already.",
+      "She will plate the soup after noon."
+    ],
+    "queries": [
+      {
+        "question": "What is Mara doing while the timer ticks?",
+        "expected_answer": "She is stirring the soup.",
+        "constraints": null
+      },
+      {
+        "question": "What has Mara already chopped?",
+        "expected_answer": "The carrots.",
+        "constraints": null
+      },
+      {
+        "question": "When will Mara plate the soup?",
+        "expected_answer": "After noon.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Aspect",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Maya usually waters the balcony herbs before breakfast.",
+      "On rainy mornings, Maya skips watering the herbs."
+    ],
+    "queries": [
+      {
+        "question": "Who usually waters the balcony herbs before breakfast?",
+        "expected_answer": "Maya.",
+        "constraints": [
+          "The habitual statement with 'usually' should assign the target watering proposition or rule an STV with 0.0 < s < 1.0, not STV 1.0 1.0."
+        ]
+      },
+      {
+        "question": "When does Maya usually water the balcony herbs?",
+        "expected_answer": "Before breakfast.",
+        "constraints": [
+          "The habitual statement with 'usually' should assign the target watering proposition or rule an STV with 0.0 < s < 1.0, not STV 1.0 1.0."
+        ]
+      },
+      {
+        "question": "When does Maya skip watering the herbs?",
+        "expected_answer": "On rainy mornings.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Frequency and habitual aspect",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the bakery counter, Omar checked the oven four times in one hour.",
+      "Each check happened before the first batch of rolls came out."
+    ],
+    "queries": [
+      {
+        "question": "How many times did Omar check the oven?",
+        "expected_answer": "Four times.",
+        "constraints": [
+          "The proof should represent the four oven-checking repetitions as distinct event instances plus a derived count using FoldAll or FoldAllValue, or as an explicit count-valued proposition with value 4."
+        ]
+      },
+      {
+        "question": "What did Omar check four times?",
+        "expected_answer": "The oven.",
+        "constraints": [
+          "The proof should connect the checked object to the repeated checking events and preserve the exact repetition count of 4."
+        ]
+      },
+      {
+        "question": "When did each oven check happen?",
+        "expected_answer": "Before the first batch of rolls came out.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Iteration and repetition",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A courier left a blue envelope on the reception desk.",
+      "Someone signed the delivery log at noon."
+    ],
+    "queries": [
+      {
+        "question": "What did a courier leave on the reception desk?",
+        "expected_answer": "A blue envelope.",
+        "constraints": [
+          "Existential assertions must introduce a fresh constant and assert its descriptive facts.",
+          "Existential queries must use a variable in the proposition pattern, e.g. `(: $prf (Envelope $x) $tv)`, not an unsupported `Exists`."
+        ]
+      },
+      {
+        "question": "Who left a blue envelope on the reception desk?",
+        "expected_answer": "A courier.",
+        "constraints": [
+          "Existential assertions must introduce a fresh constant and assert its descriptive facts.",
+          "Existential queries must use a variable in the proposition pattern, e.g. `(: $prf (Courier $x) $tv)`, not an unsupported `Exists`."
+        ]
+      },
+      {
+        "question": "Did someone sign the delivery log at noon?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Existential assertions must introduce a fresh constant and assert its descriptive facts.",
+          "Existential queries must use a variable in the proposition pattern, e.g. `(: $prf (Person $x) $tv)`, not an unsupported `Exists`."
+        ]
+      }
+    ],
+    "phenomenon": "Existential quantification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Every volunteer at the food bank wears a blue badge.",
+      "Marta is a volunteer at the food bank.",
+      "Jonas is a volunteer at the food bank."
+    ],
+    "queries": [
+      {
+        "question": "Does Marta wear a blue badge?",
+        "expected_answer": "Yes, Marta wears a blue badge.",
+        "constraints": [
+          "Universal statements must be represented with an Implication whose variables in Conclusions also occur in Premises; do not use an unsupported ForAll."
+        ]
+      },
+      {
+        "question": "Who wears a blue badge?",
+        "expected_answer": "Marta and Jonas wear blue badges.",
+        "constraints": [
+          "Universal statements must be represented with an Implication whose variables in Conclusions also occur in Premises; do not use an unsupported ForAll."
+        ]
+      }
+    ],
+    "phenomenon": "Universal quantification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Nina packed exactly four blue mugs into the picnic crate.",
+      "She also packed two red plates into the same crate."
+    ],
+    "queries": [
+      {
+        "question": "How many blue mugs did Nina pack into the picnic crate?",
+        "expected_answer": "Four blue mugs.",
+        "constraints": [
+          "Exact deterministic counts may be represented by a count-valued proposition or a FoldAll result queried against the numeral.",
+          "Derived counts should use FoldAll or FoldAllValue, not unsupported operators such as Exactly, AtLeast, or AtMost."
+        ]
+      },
+      {
+        "question": "Did Nina pack exactly four blue mugs into the picnic crate?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Exact deterministic counts may be represented by a count-valued proposition or a FoldAll result queried against the numeral.",
+          "Derived counts should use FoldAll or FoldAllValue, not unsupported operators such as Exactly, AtLeast, or AtMost."
+        ]
+      },
+      {
+        "question": "How many red plates did Nina pack into the picnic crate?",
+        "expected_answer": "Two red plates.",
+        "constraints": [
+          "Exact deterministic counts may be represented by a count-valued proposition or a FoldAll result queried against the numeral.",
+          "Derived counts should use FoldAll or FoldAllValue, not unsupported operators such as Exactly, AtLeast, or AtMost."
+        ]
+      }
+    ],
+    "phenomenon": "Cardinality and exact number",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the harbor cleanup, 15 of the 20 volunteers collected plastic bottles."
+    ],
+    "queries": [
+      {
+        "question": "What fraction of the volunteers collected plastic bottles?",
+        "expected_answer": "15 of 20 volunteers collected plastic bottles.",
+        "constraints": [
+          "Derive the numerator count 15 and denominator count 20 using FoldAll or FoldAllValue."
+        ]
+      },
+      {
+        "question": "How many volunteers collected plastic bottles?",
+        "expected_answer": "15 volunteers collected plastic bottles.",
+        "constraints": [
+          "Derive the numerator count 15 using FoldAll or FoldAllValue."
+        ]
+      },
+      {
+        "question": "Did at least three quarters of the volunteers collect plastic bottles?",
+        "expected_answer": "Yes, at least three quarters of the volunteers collected plastic bottles.",
+        "constraints": [
+          "Use Compute to calculate the threshold 20 * 3/4 = 15.",
+          "Use GreaterThan or an equivalent distribution comparison to show 15 is not below the threshold 15.",
+          "Do not use unsupported built-ins such as Most, Majority, Half, or Percent."
+        ]
+      }
+    ],
+    "phenomenon": "Proportional and fractional quantification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the community garden, Nora planted several tomato seedlings in the east bed.",
+      "She planted six tomato seedlings there, and the garden club counts at least five seedlings as several."
+    ],
+    "queries": [
+      {
+        "question": "How many tomato seedlings did Nora plant in the east bed?",
+        "expected_answer": "Six tomato seedlings.",
+        "constraints": [
+          "Use FoldAll or FoldAllValue to represent the counted tomato seedlings.",
+          "Represent the threshold for “several” explicitly as at least five, rather than using an unsupported built-in operator named Several."
+        ]
+      },
+      {
+        "question": "Did Nora plant several tomato seedlings in the east bed?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Derive “several” by applying an explicit threshold rule to the count of six seedlings.",
+          "The proof should not use unsupported operators named Many, Few, or Enough as built-ins."
+        ]
+      }
+    ],
+    "phenomenon": "Indefinite and vague quantification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The courier delivered nothing to the west tower on Tuesday.",
+      "On Wednesday, she delivered a sealed map to the same tower."
+    ],
+    "queries": [
+      {
+        "question": "What did the courier deliver to the west tower on Tuesday?",
+        "expected_answer": "Nothing.",
+        "constraints": [
+          "Do not use `Not` to mean absence of a matching proof; `Not` may be used only as truth complement over an evidenced expression.",
+          "Quantified absence should be represented by explicit negative/absence predicates or by count reasoning with `FoldAllValue`, not by an unsupported `No` operator."
+        ]
+      },
+      {
+        "question": "When did the courier deliver a sealed map to the west tower?",
+        "expected_answer": "On Wednesday.",
+        "constraints": null
+      },
+      {
+        "question": "Did the courier deliver anything to the west tower on Tuesday?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Quantified absence should be represented by explicit negative/absence predicates or by count reasoning with `FoldAllValue`, not by an unsupported `No` operator."
+        ]
+      }
+    ],
+    "phenomenon": "Negative quantification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "All guests at the garden table received lemonade except the violinist.",
+      "The guests at the garden table were the mayor, the florist, the violinist, and Theo.",
+      "Theo also received a plate of strawberries."
+    ],
+    "queries": [
+      {
+        "question": "Who received lemonade?",
+        "expected_answer": "The mayor, the florist, and Theo received lemonade.",
+        "constraints": [
+          "Exceptive rules should represent the violinist's exception explicitly as an ordinary predicate in Premises; if Not is used for 'not an exception', the inner exception predicate must have evidence.",
+          "Do not use unsupported built-ins such as Except or Only unless defined as ordinary predicates with rules."
+        ]
+      },
+      {
+        "question": "Who received a plate of strawberries?",
+        "expected_answer": "Theo received a plate of strawberries.",
+        "constraints": [
+          "Do not use unsupported built-ins such as Except or Only unless defined as ordinary predicates with rules."
+        ]
+      },
+      {
+        "question": "Did the violinist receive lemonade?",
+        "expected_answer": "No, the violinist did not receive lemonade.",
+        "constraints": [
+          "Exceptive rules should represent the violinist's exception explicitly as an ordinary predicate in Premises; if Not is used for 'not an exception', the inner exception predicate must have evidence."
+        ]
+      }
+    ],
+    "phenomenon": "Exceptives and inclusion modifiers",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The bakery opens at six on Fridays.",
+      "The bakery is not open at midnight."
+    ],
+    "queries": [
+      {
+        "question": "Is the bakery open at midnight?",
+        "expected_answer": "No, the bakery is not open at midnight.",
+        "constraints": [
+          "`Not` must be used only as truth-value complement: if the inner expression for the bakery being open at midnight has `(STV s c)`, the negated expression should have strength `1 - s` and confidence `c`.",
+          "Do not use `Not` for “unknown” or “not found”."
+        ]
+      },
+      {
+        "question": "When does the bakery open on Fridays?",
+        "expected_answer": "At six.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Negation",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "After the lunch rush, the soup pot was empty.",
+      "The salad bowl still contained lettuce."
+    ],
+    "queries": [
+      {
+        "question": "What was empty after the lunch rush?",
+        "expected_answer": "The soup pot.",
+        "constraints": [
+          "The word \"empty\" should be translated as an ordinary lexical predicate, not as `Not(full)` or `Not(containing)`, because emptiness is directly asserted."
+        ]
+      },
+      {
+        "question": "What still contained lettuce?",
+        "expected_answer": "The salad bowl.",
+        "constraints": [
+          "Keep the positive containment fact as an ordinary predicate and do not infer it from the absence of the lexical predicate \"empty\"."
+        ]
+      }
+    ],
+    "phenomenon": "Lexical negation and antonymy",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The rescue dog is able to follow hand signals.",
+      "It cannot open the metal kennel door."
+    ],
+    "queries": [
+      {
+        "question": "Can the rescue dog follow hand signals?",
+        "expected_answer": "Yes, the rescue dog can follow hand signals.",
+        "constraints": null
+      },
+      {
+        "question": "Can the rescue dog open the metal kennel door?",
+        "expected_answer": "No, the rescue dog cannot open the metal kennel door.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Modality of ability",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The noon ferry may stop at Harbor Point if the fog lifts.",
+      "The evening ferry is more likely to stop at Harbor Point than the noon ferry."
+    ],
+    "queries": [
+      {
+        "question": "Where may the noon ferry stop?",
+        "expected_answer": "At Harbor Point.",
+        "constraints": [
+          "The possibility claim for the noon ferry stopping at Harbor Point should assign that target proposition an STV with 0.0 < s < 1.0 or 0.0 < c < 1.0, not STV 1.0 1.0."
+        ]
+      },
+      {
+        "question": "Which ferry is more likely to stop at Harbor Point?",
+        "expected_answer": "The evening ferry.",
+        "constraints": [
+          "The comparison between the evening ferry stopping at Harbor Point and the noon ferry stopping at Harbor Point should use LikelierThan exprA exprB."
+        ]
+      }
+    ],
+    "phenomenon": "Modality of possibility and probability",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Before entering the clean room, every technician must put on a sterile coat.",
+      "Iris is a technician scheduled to enter the clean room."
+    ],
+    "queries": [
+      {
+        "question": "What must Iris put on before entering the clean room?",
+        "expected_answer": "Iris must put on a sterile coat.",
+        "constraints": [
+          "Deontic obligation should be represented with predicates such as Obligatory, Required, or domain-specific equivalents, not by asserting that Iris put on a sterile coat.",
+          "General obligation rules should use Implication."
+        ]
+      },
+      {
+        "question": "Is Iris required to wear a sterile coat before entering the clean room?",
+        "expected_answer": "Yes, Iris is required to wear a sterile coat before entering the clean room.",
+        "constraints": [
+          "Deontic obligation should be represented with predicates such as Obligatory, Required, or domain-specific equivalents, not by asserting that Iris wore a sterile coat.",
+          "General obligation rules should use Implication."
+        ]
+      }
+    ],
+    "phenomenon": "Modality of necessity and obligation",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The campsite notice says that guests are permitted to gather fallen branches.",
+      "It also says that guests must not light fires outside the stone rings."
+    ],
+    "queries": [
+      {
+        "question": "Are guests permitted to gather fallen branches?",
+        "expected_answer": "Yes, guests are permitted to gather fallen branches.",
+        "constraints": [
+          "Permission should be represented by an Allowed/Permitted-style ordinary predicate, not by asserting that guests actually gather fallen branches."
+        ]
+      },
+      {
+        "question": "Are guests forbidden to light fires outside the stone rings?",
+        "expected_answer": "Yes, guests are forbidden to light fires outside the stone rings.",
+        "constraints": [
+          "Prohibition should use an explicit Forbidden predicate or Not(Allowed guests light fires outside the stone rings) only when the inner Allowed expression has evidence."
+        ]
+      },
+      {
+        "question": "Where are guests forbidden to light fires?",
+        "expected_answer": "Guests are forbidden to light fires outside the stone rings.",
+        "constraints": [
+          "Prohibition should use an explicit Forbidden predicate or Not(Allowed guests light fires outside the stone rings) only when the inner Allowed expression has evidence."
+        ]
+      }
+    ],
+    "phenomenon": "Modality of permission and prohibition",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The lab door is locked, and Rina's key card is the only one that opens it.",
+      "Rina must be inside the lab because her key card is still in the reader.",
+      "Visitors must wear goggles before entering the lab."
+    ],
+    "queries": [
+      {
+        "question": "Where must Rina be?",
+        "expected_answer": "Rina must be inside the lab.",
+        "constraints": [
+          "Epistemic must should affect the truth value of the embedded proposition 'Rina is inside the lab' with (STV s c) where s < 1.0 or c < 1.0."
+        ]
+      },
+      {
+        "question": "What must visitors wear before entering the lab?",
+        "expected_answer": "Visitors must wear goggles.",
+        "constraints": [
+          "Deontic must should produce an obligation predicate or rule about visitors wearing goggles, not a direct assertion that visitors wear goggles."
+        ]
+      }
+    ],
+    "phenomenon": "Epistemic versus deontic modality",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A hiker receives a trail badge if and only if the hiker finishes the ridge loop.",
+      "Nolan finished the ridge loop."
+    ],
+    "queries": [
+      {
+        "question": "Did Nolan receive a trail badge?",
+        "expected_answer": "Yes, Nolan received a trail badge.",
+        "constraints": [
+          "Use BiImplication for the if-and-only-if relation."
+        ]
+      },
+      {
+        "question": "What did Nolan finish?",
+        "expected_answer": "Nolan finished the ridge loop.",
+        "constraints": null
+      },
+      {
+        "question": "What condition is exactly tied to receiving a trail badge?",
+        "expected_answer": "Finishing the ridge loop is exactly tied to receiving a trail badge.",
+        "constraints": [
+          "Use BiImplication for the if-and-only-if relation."
+        ]
+      }
+    ],
+    "phenomenon": "Conditionals and if-then relations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "If Mara had packed an umbrella, she would have stayed dry on the walk to the bakery.",
+      "Mara packed only a scarf before leaving."
+    ],
+    "queries": [
+      {
+        "question": "What would have happened if Mara had packed an umbrella?",
+        "expected_answer": "She would have stayed dry on the walk to the bakery.",
+        "constraints": [
+          "Do not assert that Mara packed an umbrella as an ordinary factual ground fact.",
+          "Do not assert that Mara stayed dry as an ordinary factual ground fact unless separately stated.",
+          "Represent the counterfactual dependency with Implication using a non-default truth value such as (STV s c) where c < 1.0."
+        ]
+      },
+      {
+        "question": "Did Mara pack an umbrella?",
+        "expected_answer": "No, she packed only a scarf.",
+        "constraints": [
+          "Do not assert that Mara packed an umbrella as an ordinary factual ground fact."
+        ]
+      }
+    ],
+    "phenomenon": "Counterfactual conditionals",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "In the greenhouse, the sunflower is taller than the tomato plant, and the basil is exactly as tall as the tomato plant."
+    ],
+    "queries": [
+      {
+        "question": "Which plant is taller than the tomato plant?",
+        "expected_answer": "The sunflower is taller than the tomato plant.",
+        "constraints": [
+          "Compare the sunflower's height distribution with the tomato plant's height distribution using GreaterThan distA distB."
+        ]
+      },
+      {
+        "question": "Is the basil as tall as the tomato plant?",
+        "expected_answer": "Yes, the basil is exactly as tall as the tomato plant.",
+        "constraints": [
+          "Represent the basil's height and the tomato plant's height as equal degree measurements rather than using GreaterThan."
+        ]
+      },
+      {
+        "question": "Is the tomato plant shorter than the sunflower?",
+        "expected_answer": "Yes, the tomato plant is shorter than the sunflower.",
+        "constraints": [
+          "For the less-than comparison, reverse the arguments and use GreaterThan with the sunflower's height distribution before the tomato plant's height distribution."
+        ]
+      }
+    ],
+    "phenomenon": "Comparison of greater, lesser, and equal degree",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the bakery, the rye loaf costs 4 dollars, the olive loaf costs 6 dollars, and the walnut loaf costs 8 dollars."
+    ],
+    "queries": [
+      {
+        "question": "Which loaf is the most expensive?",
+        "expected_answer": "The walnut loaf is the most expensive.",
+        "constraints": [
+          "Do not use unsupported built-ins such as Max, Min, or Superlative unless application-defined.",
+          "Extremal status for the walnut loaf should be supported by pairwise GreaterThan comparisons over the loaf prices in the comparison class."
+        ]
+      },
+      {
+        "question": "How much does the walnut loaf cost?",
+        "expected_answer": "The walnut loaf costs 8 dollars.",
+        "constraints": [
+          "Represent the price as a distribution value available to ordinary predicates.",
+          "Do not bake the numeric value 8 into a compound predicate name."
+        ]
+      },
+      {
+        "question": "Is the olive loaf more expensive than the rye loaf?",
+        "expected_answer": "Yes, the olive loaf is more expensive than the rye loaf.",
+        "constraints": [
+          "Use a GreaterThan comparison between 6 dollars and 4 dollars."
+        ]
+      }
+    ],
+    "phenomenon": "Superlatives and extremal comparison",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara's blue scarf looks like the banner on the library wall.",
+      "The red scarf looks different from the banner because it has stripes."
+    ],
+    "queries": [
+      {
+        "question": "What looks like the banner on the library wall?",
+        "expected_answer": "Mara's blue scarf",
+        "constraints": null
+      },
+      {
+        "question": "Which scarf looks different from the banner?",
+        "expected_answer": "The red scarf",
+        "constraints": null
+      },
+      {
+        "question": "Why does the red scarf look different from the banner?",
+        "expected_answer": "Because it has stripes",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Similarity and difference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Owen is patient and careful.",
+      "The clinic assigns the fragile samples to every technician who is patient and careful."
+    ],
+    "queries": [
+      {
+        "question": "Who is patient and careful?",
+        "expected_answer": "Owen.",
+        "constraints": [
+          "Conjunctive queries should use `And` with each conjunct as a child expression.",
+          "Do not rely on an asserted `(And A B)` alone as a replacement for separately asserting both `A` and `B`."
+        ]
+      },
+      {
+        "question": "Who does the clinic assign the fragile samples to?",
+        "expected_answer": "Owen.",
+        "constraints": [
+          "Rules with conjunctive antecedents should prefer multiple expressions inside `Premises` rather than a single monolithic predicate."
+        ]
+      }
+    ],
+    "phenomenon": "Conjunction",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The injured owl is resting in the barn or in the tool shed.",
+      "The owl is not resting in the barn."
+    ],
+    "queries": [
+      {
+        "question": "Where is the injured owl resting?",
+        "expected_answer": "The injured owl is resting in the tool shed.",
+        "constraints": [
+          "Use Or only when the intended proof should exercise the chainer’s compound disjunction behavior."
+        ]
+      },
+      {
+        "question": "Is the injured owl resting in the barn or in the tool shed?",
+        "expected_answer": "Yes, the injured owl is resting in the barn or in the tool shed.",
+        "constraints": [
+          "Use Or only when the intended proof should exercise the chainer’s compound disjunction behavior."
+        ]
+      }
+    ],
+    "phenomenon": "Disjunction",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Jonah kept the soup warm and on the back burner until dinner."
+    ],
+    "queries": [
+      {
+        "question": "How did Jonah keep the soup until dinner?",
+        "expected_answer": "warm and on the back burner",
+        "constraints": null
+      },
+      {
+        "question": "Where did Jonah keep the soup until dinner?",
+        "expected_answer": "on the back burner",
+        "constraints": null
+      },
+      {
+        "question": "What did Jonah keep warm until dinner?",
+        "expected_answer": "the soup",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Coordination of unlike constituents",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Every runner who missed the warm-up was not allowed to start the race.",
+      "The captain missed the warm-up.",
+      "Lena completed the warm-up."
+    ],
+    "queries": [
+      {
+        "question": "Was the captain allowed to start the race?",
+        "expected_answer": "No, the captain was not allowed to start the race.",
+        "constraints": [
+          "Not scopes only over its immediate child expression.",
+          "Do not introduce unsupported nested quantifier operators such as ForAll or Exists; use rules, variables, and expression structure."
+        ]
+      },
+      {
+        "question": "Who missed the warm-up?",
+        "expected_answer": "The captain.",
+        "constraints": [
+          "Do not introduce unsupported nested quantifier operators such as ForAll or Exists; use rules, variables, and expression structure."
+        ]
+      },
+      {
+        "question": "Did Lena complete the warm-up?",
+        "expected_answer": "Yes, Lena completed the warm-up.",
+        "constraints": [
+          "Do not introduce unsupported nested quantifier operators such as ForAll or Exists; use rules, variables, and expression structure."
+        ]
+      }
+    ],
+    "phenomenon": "Scope interactions",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mira believes that the ferry leaves at six.",
+      "The station clerk says that the ferry leaves at seven."
+    ],
+    "queries": [
+      {
+        "question": "What does Mira believe?",
+        "expected_answer": "Mira believes that the ferry leaves at six.",
+        "constraints": [
+          "The expected query/proof should target the attitude predicate believe with Mira as the attitude holder and the ferry leaving at six as the embedded proposition."
+        ]
+      },
+      {
+        "question": "When does the station clerk say the ferry leaves?",
+        "expected_answer": "The ferry leaves at seven.",
+        "constraints": [
+          "The expected query/proof should target the attitude predicate say with the station clerk as the attitude holder/source and the ferry leaving at seven as the embedded proposition."
+        ]
+      },
+      {
+        "question": "Is it independently asserted that the ferry leaves at six?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Non-factive attitudes such as believe should not by themselves assert the embedded proposition as true."
+        ]
+      }
+    ],
+    "phenomenon": "Propositional attitudes",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Maya wants to bake a lemon tart for the picnic.",
+      "She plans to buy fresh lemons after work."
+    ],
+    "queries": [
+      {
+        "question": "What does Maya want to bake?",
+        "expected_answer": "A lemon tart.",
+        "constraints": null
+      },
+      {
+        "question": "When does Maya plan to buy fresh lemons?",
+        "expected_answer": "After work.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Desire, intention, and preference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Elena learned that the greenhouse heater failed overnight.",
+      "Marco imagined that the tomatoes survived the frost."
+    ],
+    "queries": [
+      {
+        "question": "What did Elena learn?",
+        "expected_answer": "Elena learned that the greenhouse heater failed overnight.",
+        "constraints": [
+          "The proof should preserve the factive attitude fact with the embedded proposition for \"learned\"."
+        ]
+      },
+      {
+        "question": "Did the greenhouse heater fail overnight?",
+        "expected_answer": "Yes, the greenhouse heater failed overnight.",
+        "constraints": [
+          "The factive predicate \"learned\" should support deriving the embedded proposition that the greenhouse heater failed overnight, either by separate assertions or by an Implication."
+        ]
+      },
+      {
+        "question": "Did the tomatoes survive the frost?",
+        "expected_answer": "The sentences do not establish that the tomatoes survived the frost.",
+        "constraints": [
+          "The non-factive predicate \"imagined\" should not automatically derive the embedded proposition that the tomatoes survived the frost."
+        ]
+      }
+    ],
+    "phenomenon": "Knowledge and factivity",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The park ranger warned that the north trail might flood after sunset.",
+      "Jules asked whether the south trail stayed open until dusk."
+    ],
+    "queries": [
+      {
+        "question": "Who warned that the north trail might flood after sunset?",
+        "expected_answer": "The park ranger.",
+        "constraints": [
+          "Represent the warning as a communication predicate with an embedded proposition; the warning alone should not automatically assert that the north trail floods."
+        ]
+      },
+      {
+        "question": "What did Jules ask about?",
+        "expected_answer": "Whether the south trail stayed open until dusk.",
+        "constraints": [
+          "Represent the question report as an asking predicate with the embedded proposition or issue, not as an assertion that the south trail stayed open."
+        ]
+      }
+    ],
+    "phenomenon": "Communication and speech reports",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Ravi chose the blue kayak for the morning race because its rudder felt steadier.",
+      "Nina selected the yellow kayak for the same race."
+    ],
+    "queries": [
+      {
+        "question": "Which kayak did Ravi choose?",
+        "expected_answer": "The blue kayak.",
+        "constraints": [
+          "Query envelope is `(: $prf typePattern $tv)` with a variable in the proof slot.",
+          "Wh-question uses a variable in `typePattern` for the requested choice binding."
+        ]
+      },
+      {
+        "question": "Why did Ravi choose the blue kayak?",
+        "expected_answer": "Because its rudder felt steadier.",
+        "constraints": [
+          "Query envelope is `(: $prf typePattern $tv)` with a variable in the proof slot.",
+          "Wh-question uses a variable in `typePattern` for the requested reason binding."
+        ]
+      },
+      {
+        "question": "Who selected the yellow kayak?",
+        "expected_answer": "Nina.",
+        "constraints": [
+          "Query envelope is `(: $prf typePattern $tv)` with a variable in the proof slot.",
+          "Wh-question uses a variable in `typePattern` for the requested person binding."
+        ]
+      }
+    ],
+    "phenomenon": "Questions and interrogatives",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the trailhead, the ranger said to the hikers, \"Stay on the marked path.\"",
+      "The hikers stayed on the marked path until sunset."
+    ],
+    "queries": [
+      {
+        "question": "What did the ranger direct the hikers to do?",
+        "expected_answer": "Stay on the marked path.",
+        "constraints": [
+          "Imperatives should be represented as command/request/obligation predicates or rules, not as assertions that the commanded action occurred."
+        ]
+      },
+      {
+        "question": "Did the hikers stay on the marked path until sunset?",
+        "expected_answer": "Yes.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Imperatives and directives",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The bakery closed early because the oven stopped working and the morning batch burned."
+    ],
+    "queries": [
+      {
+        "question": "Why did the bakery close early?",
+        "expected_answer": "Because the oven stopped working and the morning batch burned.",
+        "constraints": [
+          "General explanatory dependencies should use Implication with explanatory conditions in Premises and explained outcomes in Conclusions."
+        ]
+      },
+      {
+        "question": "What stopped working?",
+        "expected_answer": "The oven stopped working.",
+        "constraints": null
+      },
+      {
+        "question": "What burned?",
+        "expected_answer": "The morning batch burned.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Reasons and explanations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "At the tasting table, even the head chef tried the bitter sauce. Lina also tried the mild sauce."
+    ],
+    "queries": [
+      {
+        "question": "Who tried the bitter sauce?",
+        "expected_answer": "The head chef tried the bitter sauce.",
+        "constraints": null
+      },
+      {
+        "question": "What did Lina also try?",
+        "expected_answer": "Lina also tried the mild sauce.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Focus-sensitive expressions",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The baker lifted a sourdough loaf from the oven.",
+      "It cracked softly as he set it on the cooling rack."
+    ],
+    "queries": [
+      {
+        "question": "What cracked softly?",
+        "expected_answer": "The sourdough loaf cracked softly.",
+        "constraints": [
+          "Do not assert facts about literal constants such as `he`, `she`, `it`, `they`, `I`, or `you` unless the application explicitly defines them.",
+          "Resolved anaphors should reuse the antecedent’s constant: `it` refers to the sourdough loaf."
+        ]
+      },
+      {
+        "question": "Who set the sourdough loaf on the cooling rack?",
+        "expected_answer": "The baker set the sourdough loaf on the cooling rack.",
+        "constraints": [
+          "Do not assert facts about literal constants such as `he`, `she`, `it`, `I`, or `you` unless the application explicitly defines them.",
+          "Resolved anaphors should reuse the antecedent’s constant: `he` refers to the baker and `it` refers to the sourdough loaf."
+        ]
+      },
+      {
+        "question": "Where did the baker set the sourdough loaf?",
+        "expected_answer": "The baker set the sourdough loaf on the cooling rack.",
+        "constraints": [
+          "Resolved anaphors should reuse the antecedent’s constant: `it` refers to the sourdough loaf."
+        ]
+      }
+    ],
+    "phenomenon": "Anaphora and pronoun reference",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "After the muddy hike, Karim washed himself at the campsite sink.",
+      "Nina washed the dog beside the tent."
+    ],
+    "queries": [
+      {
+        "question": "Who did Karim wash?",
+        "expected_answer": "Karim washed himself.",
+        "constraints": [
+          "Reflexive arguments should reuse the same entity constant or variable as the antecedent: wash(Karim, Karim)."
+        ]
+      },
+      {
+        "question": "Did Nina wash herself?",
+        "expected_answer": "No, Nina washed the dog.",
+        "constraints": null
+      },
+      {
+        "question": "Where did Karim wash himself?",
+        "expected_answer": "At the campsite sink.",
+        "constraints": [
+          "Reflexive arguments should reuse the same entity constant or variable as the antecedent: wash(Karim, Karim)."
+        ]
+      }
+    ],
+    "phenomenon": "Reflexives and binding",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Marta borrowed a blue bicycle from the hostel.",
+      "The bicycle had a silver bell on its handlebar."
+    ],
+    "queries": [
+      {
+        "question": "What did Marta borrow from the hostel?",
+        "expected_answer": "A blue bicycle.",
+        "constraints": [
+          "An introduced indefinite should receive a fresh constant, and later definite/anaphoric references to it should reuse that constant."
+        ]
+      },
+      {
+        "question": "What had a silver bell on its handlebar?",
+        "expected_answer": "The blue bicycle.",
+        "constraints": [
+          "An introduced indefinite should receive a fresh constant, and later definite/anaphoric references to it should reuse that constant."
+        ]
+      }
+    ],
+    "phenomenon": "Discourse reference and accessibility",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A cyclist who wore a red helmet won the hill race.",
+      "The runner who missed the first turn finished behind the cyclists."
+    ],
+    "queries": [
+      {
+        "question": "Who won the hill race?",
+        "expected_answer": "A cyclist who wore a red helmet.",
+        "constraints": [
+          "Restrictive relative clause combines cyclist condition and wore-a-red-helmet condition with And or as multiple Premises."
+        ]
+      },
+      {
+        "question": "Who finished behind the cyclists?",
+        "expected_answer": "The runner who missed the first turn.",
+        "constraints": [
+          "Restrictive relative clause combines runner condition and missed-the-first-turn condition with And or as multiple Premises."
+        ]
+      }
+    ],
+    "phenomenon": "Relative clauses",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The bike with the cracked red fender belongs to Rowan.",
+      "The blue scooter, with a silver bell on its handlebar, belongs to Priya."
+    ],
+    "queries": [
+      {
+        "question": "Which bike belongs to Rowan?",
+        "expected_answer": "The bike with the cracked red fender.",
+        "constraints": [
+          "Restrictive modifier 'with the cracked red fender' should appear as an additional query/rule constraint, using And children or multiple Premises with bike."
+        ]
+      },
+      {
+        "question": "Who owns the blue scooter?",
+        "expected_answer": "Priya.",
+        "constraints": [
+          "Appositive modifier 'with a silver bell on its handlebar' should be represented as a separate fact about the blue scooter, not as a required filter for identifying it."
+        ]
+      },
+      {
+        "question": "What has a silver bell on its handlebar?",
+        "expected_answer": "The blue scooter.",
+        "constraints": [
+          "The proof should use the appositive information as a separate ordinary predicate about the already identified blue scooter."
+        ]
+      }
+    ],
+    "phenomenon": "Restrictive versus appositive modification",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The coach announced that the match would start after lunch.",
+      "Ravi hoped that the match would start before the rain."
+    ],
+    "queries": [
+      {
+        "question": "What did the coach announce?",
+        "expected_answer": "That the match would start after lunch.",
+        "constraints": null
+      },
+      {
+        "question": "What did Ravi hope?",
+        "expected_answer": "That the match would start before the rain.",
+        "constraints": null
+      },
+      {
+        "question": "Who hoped that the match would start before the rain?",
+        "expected_answer": "Ravi.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Complement clauses",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The park ranger ordered the campers to leave the meadow.",
+      "The campers planned to set up tents near the lake instead."
+    ],
+    "queries": [
+      {
+        "question": "Who did the park ranger order to leave the meadow?",
+        "expected_answer": "The campers.",
+        "constraints": [
+          "Object-control: reuse the campers as the subject of the embedded predicate leave the meadow."
+        ]
+      },
+      {
+        "question": "Where did the campers plan to set up tents?",
+        "expected_answer": "Near the lake.",
+        "constraints": [
+          "Subject-control: reuse the campers as the subject of the embedded predicate set up tents near the lake."
+        ]
+      },
+      {
+        "question": "Who planned to set up tents near the lake?",
+        "expected_answer": "The campers.",
+        "constraints": [
+          "Subject-control: reuse the campers as the subject of the embedded predicate set up tents near the lake."
+        ]
+      }
+    ],
+    "phenomenon": "Control constructions",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Jonah is likely to win the chess match.",
+      "His sister reserved a seat near the front."
+    ],
+    "queries": [
+      {
+        "question": "Who is likely to win the chess match?",
+        "expected_answer": "Jonah.",
+        "constraints": [
+          "The proof should represent the embedded proposition that Jonah wins the chess match with an STV whose strength is less than 1.0 or confidence is less than 1.0."
+        ]
+      },
+      {
+        "question": "What is Jonah likely to win?",
+        "expected_answer": "The chess match.",
+        "constraints": [
+          "The likelihood should be represented as uncertainty on the embedded winning proposition using an STV with strength less than 1.0 or confidence less than 1.0."
+        ]
+      }
+    ],
+    "phenomenon": "Raising constructions",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The red kayak drifted past the dock before the blue canoe did."
+    ],
+    "queries": [
+      {
+        "question": "What drifted past the dock after the red kayak?",
+        "expected_answer": "The blue canoe drifted past the dock after the red kayak.",
+        "constraints": [
+          "Generated expressions should contain the recovered predicate drift past and the arguments the blue canoe and the dock explicitly; do not leave placeholder constants for omitted material."
+        ]
+      },
+      {
+        "question": "What did the blue canoe drift past?",
+        "expected_answer": "The blue canoe drifted past the dock.",
+        "constraints": [
+          "Generated expressions should contain the recovered predicate drift past and the arguments the blue canoe and the dock explicitly; do not leave placeholder constants for omitted material."
+        ]
+      }
+    ],
+    "phenomenon": "Ellipsis and omitted material",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Marek photographed the runner on the bridge."
+    ],
+    "queries": [
+      {
+        "question": "Who photographed the runner?",
+        "expected_answer": "Marek",
+        "constraints": null
+      },
+      {
+        "question": "Whom did Marek photograph?",
+        "expected_answer": "the runner",
+        "constraints": null
+      },
+      {
+        "question": "What place was mentioned?",
+        "expected_answer": "the bridge",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Ambiguous attachment",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the storm, a lantern hung over the cabin door.",
+      "The delay was over a fallen tree on the road."
+    ],
+    "queries": [
+      {
+        "question": "When did the lantern hang over the cabin door?",
+        "expected_answer": "During the storm.",
+        "constraints": null
+      },
+      {
+        "question": "Where did the lantern hang?",
+        "expected_answer": "Over the cabin door.",
+        "constraints": null
+      },
+      {
+        "question": "Why was there a delay?",
+        "expected_answer": "Because of a fallen tree on the road.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Preposition polysemy",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the tense budget meeting, the finance director cut to the chase and named the exact shortfall."
+    ],
+    "queries": [
+      {
+        "question": "What did the finance director do during the meeting?",
+        "expected_answer": "The finance director got directly to the main point.",
+        "constraints": [
+          "Idiomatic examples should map to the conventional meaning predicate, not to a forced compositional analysis of the literal words."
+        ]
+      },
+      {
+        "question": "What main issue did the finance director name?",
+        "expected_answer": "The exact shortfall.",
+        "constraints": [
+          "Idiomatic examples should map to the conventional meaning predicate, not to a forced compositional analysis of the literal words."
+        ]
+      }
+    ],
+    "phenomenon": "Idioms and conventionalized meanings",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the rehearsal, the director said that \"the thundercloud\" was the grumpy drummer named Felix.",
+      "When the lights flickered, the thundercloud complained about the broken amplifier."
+    ],
+    "queries": [
+      {
+        "question": "Who was called the thundercloud?",
+        "expected_answer": "Felix, the grumpy drummer.",
+        "constraints": null
+      },
+      {
+        "question": "Who complained about the broken amplifier?",
+        "expected_answer": "Felix, the grumpy drummer.",
+        "constraints": null
+      },
+      {
+        "question": "What did the thundercloud complain about?",
+        "expected_answer": "The broken amplifier.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Metaphor and metonymy",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara stopped watering the rooftop basil after the rain began.",
+      "Before the rain, she had been watering the basil every morning."
+    ],
+    "queries": [
+      {
+        "question": "What did Mara stop doing?",
+        "expected_answer": "Watering the rooftop basil.",
+        "constraints": [
+          "Presupposed content should be represented as a separate fact or as a conclusion of an explicit rule, not hidden inside a monolithic predicate only."
+        ]
+      },
+      {
+        "question": "Had Mara been watering the basil before the rain?",
+        "expected_answer": "Yes.",
+        "constraints": [
+          "Presupposed content should be represented as a separate fact or as a conclusion of an explicit rule, not hidden inside a monolithic predicate only."
+        ]
+      }
+    ],
+    "phenomenon": "Presupposition triggers",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "After three tries, Maya managed to unlock the storage room before noon.",
+      "The janitor noticed the door standing open a few minutes later."
+    ],
+    "queries": [
+      {
+        "question": "Did Maya unlock the storage room?",
+        "expected_answer": "Yes, Maya unlocked the storage room.",
+        "constraints": [
+          "Managed to unlock should support deriving the embedded unlock proposition via assertion or Implication."
+        ]
+      },
+      {
+        "question": "Who managed to unlock the storage room?",
+        "expected_answer": "Maya managed to unlock the storage room.",
+        "constraints": [
+          "Managed to unlock should support deriving the embedded unlock proposition via assertion or Implication."
+        ]
+      }
+    ],
+    "phenomenon": "Implicative and implicature-like predicates",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The new printer was advertised as quiet, yet it rattled through the afternoon.",
+      "Quiet machines are expected not to rattle."
+    ],
+    "queries": [
+      {
+        "question": "How was the new printer advertised?",
+        "expected_answer": "quiet",
+        "constraints": null
+      },
+      {
+        "question": "What did the printer do through the afternoon?",
+        "expected_answer": "rattled",
+        "constraints": null
+      },
+      {
+        "question": "What are quiet machines expected not to do?",
+        "expected_answer": "rattle",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Adversative and concessive relations",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A trail marker on this map is either a circle or a triangle.",
+      "No trail marker on this map has both shapes.",
+      "Marker seven is a circle."
+    ],
+    "queries": [
+      {
+        "question": "What shape is marker seven?",
+        "expected_answer": "A circle.",
+        "constraints": [
+          "In default PLN mode, do not rely on simple or-introduction for `Or`."
+        ]
+      },
+      {
+        "question": "Is marker seven a triangle?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Exclusive alternatives require explicit exclusion/mutual-incompatibility predicates or rules; `Or` alone does not encode exclusivity."
+        ]
+      },
+      {
+        "question": "Can a trail marker on this map have both shapes?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Exclusive alternatives require explicit exclusion/mutual-incompatibility predicates or rules; `Or` alone does not encode exclusivity."
+        ]
+      }
+    ],
+    "phenomenon": "Alternative and exhaustive meanings",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Rumor has it that Priya hid the spare key in the blue flowerpot.",
+      "It is likelier that Mateo borrowed the ladder than that Priya borrowed the ladder."
+    ],
+    "queries": [
+      {
+        "question": "Where did Priya reportedly hide the spare key?",
+        "expected_answer": "In the blue flowerpot.",
+        "constraints": [
+          "The marker \"Rumor has it\" should use (STV s c) with either 0.0 < s < 1.0 or 0.0 < c < 1.0, not (STV 1.0 1.0)."
+        ]
+      },
+      {
+        "question": "Who is likelier to have borrowed the ladder?",
+        "expected_answer": "Mateo.",
+        "constraints": [
+          "The relative probability claim should use LikelierThan for \"Mateo borrowed the ladder\" over \"Priya borrowed the ladder\"."
+        ]
+      },
+      {
+        "question": "Is it likelier that Priya borrowed the ladder than that Mateo borrowed the ladder?",
+        "expected_answer": "No.",
+        "constraints": [
+          "The relative probability claim should use LikelierThan for \"Mateo borrowed the ladder\" over \"Priya borrowed the ladder\"."
+        ]
+      }
+    ],
+    "phenomenon": "Probability, uncertainty, and evidential strength",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara thought the blueberry soup was delicious.",
+      "The reviewer called the same soup too sweet for dinner."
+    ],
+    "queries": [
+      {
+        "question": "Who thought the blueberry soup was delicious?",
+        "expected_answer": "Mara.",
+        "constraints": null
+      },
+      {
+        "question": "What did the reviewer call too sweet for dinner?",
+        "expected_answer": "The blueberry soup.",
+        "constraints": null
+      },
+      {
+        "question": "Did Mara have a positive opinion of the blueberry soup?",
+        "expected_answer": "Yes.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Evaluation and sentiment",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "On the river ferry, passengers with bicycles are required to secure the bicycles to the side rail.",
+      "The tourist with the blue bicycle boarded the ferry as a passenger."
+    ],
+    "queries": [
+      {
+        "question": "What is the tourist with the blue bicycle required to secure?",
+        "expected_answer": "The tourist is required to secure the blue bicycle to the side rail.",
+        "constraints": [
+          "Represent the ferry norm as an Implication from passenger status plus bicycle possession to a Required conclusion.",
+          "Do not assert that the tourist actually secured the bicycle."
+        ]
+      },
+      {
+        "question": "Where is the tourist required to secure the blue bicycle?",
+        "expected_answer": "The tourist is required to secure the blue bicycle to the side rail.",
+        "constraints": [
+          "Derive the Required conclusion from the role/context premises.",
+          "Normative claims should not assert that the required securing action actually occurred."
+        ]
+      }
+    ],
+    "phenomenon": "Norms, rules, and social roles",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The charity booth sold about twenty raffle tickets before noon.",
+      "After lunch, it sold exactly 12 more tickets."
+    ],
+    "queries": [
+      {
+        "question": "About how many raffle tickets did the charity booth sell before noon?",
+        "expected_answer": "About twenty raffle tickets.",
+        "constraints": [
+          "The approximate numeral 'about twenty' should use ParticleFromNormal or ParticleFromPairs, not a bare exact PointMass."
+        ]
+      },
+      {
+        "question": "How many raffle tickets did the charity booth sell after lunch?",
+        "expected_answer": "Exactly 12 raffle tickets.",
+        "constraints": [
+          "The exact numeral '12' may use PointMass."
+        ]
+      }
+    ],
+    "phenomenon": "Numerical approximation and vagueness",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "During the kayak race, Boat C reached the buoy in 14 minutes, Boat A reached it in 11 minutes, and Boat B reached it in 13 minutes.",
+      "The boat with the shortest time ranked first, the next shortest ranked second, and the longest time ranked third."
+    ],
+    "queries": [
+      {
+        "question": "Which boat ranked first in the kayak race?",
+        "expected_answer": "Boat A ranked first.",
+        "constraints": null
+      },
+      {
+        "question": "Which boat ranked second in the kayak race?",
+        "expected_answer": "Boat B ranked second.",
+        "constraints": null
+      },
+      {
+        "question": "What was the time of the third-ranked boat?",
+        "expected_answer": "The third-ranked boat's time was 14 minutes.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Ordinals and ranking",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The storm's destruction of the pier was visible from the road.",
+      "After the destruction, the harbor master closed the dock."
+    ],
+    "queries": [
+      {
+        "question": "What was visible from the road?",
+        "expected_answer": "The storm's destruction of the pier.",
+        "constraints": null
+      },
+      {
+        "question": "What did the storm destroy?",
+        "expected_answer": "The pier.",
+        "constraints": null
+      },
+      {
+        "question": "Who closed the dock after the destruction?",
+        "expected_answer": "The harbor master.",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Event nominalization",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "A skillful surgeon repaired the torn ligament before noon.",
+      "The patient thanked the surgeon afterward."
+    ],
+    "queries": [
+      {
+        "question": "Who repaired the torn ligament before noon?",
+        "expected_answer": "A skillful surgeon repaired the torn ligament before noon.",
+        "constraints": [
+          "Subsective modifier 'skillful surgeon' should support the noun classification surgeon(repairer)."
+        ]
+      },
+      {
+        "question": "Was the surgeon described as skillful?",
+        "expected_answer": "Yes, the surgeon was described as skillful.",
+        "constraints": [
+          "Subsective modifier 'skillful surgeon' should preserve membership in the noun class surgeon."
+        ]
+      }
+    ],
+    "phenomenon": "Subsective, intersective, and intensional adjectives",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "The password note said that \"tulip7\" is the new code for the storage room.",
+      "Jared copied \"tulip7\" onto a blue card."
+    ],
+    "queries": [
+      {
+        "question": "What is the new code for the storage room?",
+        "expected_answer": "\"tulip7\"",
+        "constraints": null
+      },
+      {
+        "question": "What did Jared copy onto a blue card?",
+        "expected_answer": "\"tulip7\"",
+        "constraints": null
+      }
+    ],
+    "phenomenon": "Quotation, mention, and language use",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "Mara did not find any spare batteries in the drawer.",
+      "The flashlight is on the kitchen table."
+    ],
+    "queries": [
+      {
+        "question": "Did Mara find any spare batteries in the drawer?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Polarity licensing itself should be handled by the language layer; do not introduce unsupported polarity-item operators into the chainer expression."
+        ]
+      },
+      {
+        "question": "Where is the flashlight?",
+        "expected_answer": "On the kitchen table.",
+        "constraints": [
+          "Polarity licensing itself should be handled by the language layer; do not introduce unsupported polarity-item operators into the chainer expression."
+        ]
+      }
+    ],
+    "phenomenon": "Polarity items and licensing",
+    "source": "generated_holdout"
+  },
+  {
+    "sentences": [
+      "There are 3 cats in the park, all of these cats are cute."
+    ],
+    "queries": [
+      {
+        "question": "Are all cats cute?",
+        "expected_answer": "The answer should be yes because all cats we know about are cute, but confidence should be low because only a few examples support generalizing to all cats."
+      },
+      {
+        "question": "Is there any cute cat in the park?",
+        "expected_answer": "Yes"
+      },
+      {
+        "question": "Are there at least 2 cute cats in the park?",
+        "expected_answer": "Yes"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Tom, Mary, and Alex are the 3 cats in the park."
+    ],
+    "queries": [
+      {
+        "question": "Name any 2 cats in the park.",
+        "expected_answer": "'Tom and Mary', or 'Tom and Alex', or 'Mary and Alex'"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "There are 10 millions traders in Company_X who make transactions with each other.",
+      "Tom and Mary are two traders in Company_X."
+    ],
+    "queries": [
+      {
+        "question": "Could Tom and Mary make transactions with each other?",
+        "expected_answer": "Yes they could (since they are two of the 10 millions traders in Company_X)"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "About 10 dogs were there in the house."
+    ],
+    "queries": [
+      {
+        "question": "Could there be 11 dogs in the house?",
+        "expected_answer": "Yes (since it's still very close to 10)"
+      },
+      {
+        "question": "Could there be 100 dogs in the house?",
+        "expected_answer": "No (since it's too much bigger than 10)"
+      },
+      {
+        "question": "Could there be fewer than 10 dogs in the house?",
+        "expected_answer": "Yes (could be 9 or 8, but can't be 1 or 2)"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "More than half but less than two-thirds of the students failed the exam."
+    ],
+    "queries": [
+      {
+        "question": "Is it true that more than 60% of the students failed the exam?",
+        "expected_answer": "Yes (since 60% > 50% and 60% < 66.666%)"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Among all the runners, only Bob made it to the finish line.",
+      "Alice was one of the runners."
+    ],
+    "queries": [
+      {
+        "question": "Could Alice have made it to the finish line?",
+        "expected_answer": "No (since only Bob made it among the runners)"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Everyone in the classroom is taller than 160cm, except Henry.",
+      "Rio is in the classroom."
+    ],
+    "queries": [
+      {
+        "question": "Is Henry in the classroom?",
+        "expected_answer": "Yes (or very likely so)"
+      },
+      {
+        "question": "How tall is Rio?",
+        "expected_answer": "Rio is taller than 160cm"
+      },
+      {
+        "question": "Is Henry taller than 160cm?",
+        "expected_answer": "No"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "2 out of 10 people in the room met the new teacher.",
+      "Bob is one of the people in the room."
+    ],
+    "queries": [
+      {
+        "question": "What is the chance that Bob met the new teacher?",
+        "expected_answer": "2 out of 10, or 20%"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Oranges are bigger than limes.",
+      "Water melons are bigger than oranges."
+    ],
+    "queries": [
+      {
+        "question": "Are limes smaller than water melons?",
+        "expected_answer": "Yes"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob eats 5 apples every morning."
+    ],
+    "queries": [
+      {
+        "question": "Morning has just come for today, is Bob going to eat 5 apples?",
+        "expected_answer": "Yes (or very likely so)"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Max is a Dog"
+    ],
+    "queries": [
+      {
+        "question": "What is max?",
+        "expected_answer": "Max is a Dog."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob likes hot food."
+    ],
+    "queries": [
+      {
+        "question": "What attribute does food have that Bob likes?",
+        "expected_answer": "It's hot."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Whales are mammals that live in the ocean.",
+      "Animals that live in the ocean are marine animals.",
+      "Marine mammals are exposed to pollutant P.",
+      "Exposure to pollutant P increases the risk of Disease Z.",
+      "mammals are animals"
+    ],
+    "queries": [
+      {
+        "question": "Are whales at risk of Disease Z?",
+        "expected_answer": "Whales are at risk."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "10.10.2025, Bob went swimming today."
+    ],
+    "queries": [
+      {
+        "question": "11.10.2025, What was Bob doing yesterday?",
+        "expected_answer": "Bob was swimming"
+      },
+      {
+        "question": "11.10.2025, When was Bob swimming?",
+        "expected_answer": "Yesterday"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob and Anna like hiking.",
+      "They often go together."
+    ],
+    "queries": [
+      {
+        "question": "What is the name of the people that like hiking?",
+        "expected_answer": "Bob and Anna."
+      },
+      {
+        "question": "Who goes hiking?",
+        "expected_answer": "Bob and Anna."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "There is a bright red ball and a bright light."
+    ],
+    "queries": [
+      {
+        "question": "What bright objects do we have?",
+        "expected_answer": "A light and a red color"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob always played tennis."
+    ],
+    "queries": [
+      {
+        "question": "What is the probability that Bob is playing tennis now?",
+        "expected_answer": "The probablity should be around 5-20% with confidence that is not to high"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob always went swimming."
+    ],
+    "queries": [
+      {
+        "question": "What is the probability that Bob is swimming now?",
+        "expected_answer": "Higher than the one-time case; likely non-trivial but uncertain."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob went swimming."
+    ],
+    "queries": [
+      {
+        "question": "What is the probability that Bob is swimming now?",
+        "expected_answer": "Lower than the always case and possibly quite low."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "The Knife is long and sharp as a kitchen knife but short and blunt as a sashimi knife."
+    ],
+    "queries": [
+      {
+        "question": "Is the Knife long as compared to a different knife?",
+        "expected_answer": "Yes compared to a kitchen knife it is long."
+      },
+      {
+        "question": "Are kitchen knifes shorter then sashimi knives?",
+        "expected_answer": "Yes, kitchen knifes are shorter then sashimi knives."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "The meeting won't happen unless everyone agrees."
+    ],
+    "queries": [
+      {
+        "question": "Who has to agree for the meeting to happen?",
+        "expected_answer": "Everyone that is somewhat related to it."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "There are 10 humans that can fly."
+    ],
+    "queries": [
+      {
+        "question": "How many humans are flying?",
+        "expected_answer": "No proof possible."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "10.10.2025, Bob went away in february."
+    ],
+    "queries": [
+      {
+        "question": "10.10.2025, How many months ago was it that bob went away?",
+        "expected_answer": "8"
+      },
+      {
+        "question": "10.10.2025, What year was it when bob went away?",
+        "expected_answer": "2025"
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Mark, Bob and Anna are helping each other with homework."
+    ],
+    "queries": [
+      {
+        "question": "Does Mark help Anna with homework?",
+        "expected_answer": "Yes"
+      },
+      {
+        "question": "Who is providing help with homework?",
+        "expected_answer": "Mark, Bob and Anna."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "The Dog has magical fur and a white tail."
+    ],
+    "queries": [
+      {
+        "question": "Is the dog magical?",
+        "expected_answer": "Yes"
+      },
+      {
+        "question": "Is the dog white?",
+        "expected_answer": "Unclear. Part of it is so a maybe something along the lines of (STV 0.2 0.5) there is a low probabilty but we aren't sure."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob is behind the door."
+    ],
+    "queries": [
+      {
+        "question": "Where is Bob?",
+        "expected_answer": "Behind the door."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "I only eat vegetables on days when I exercise."
+    ],
+    "queries": [
+      {
+        "question": "On which days do you only eat vegetables?",
+        "expected_answer": "On days when I exercise."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "Bob kicked the bucket."
+    ],
+    "queries": [
+      {
+        "question": "Did Bob kick anything?",
+        "expected_answer": "Yes Bob kicked the bucket, with a non-zero probability."
+      },
+      {
+        "question": "Did Bob die?",
+        "expected_answer": "Yes Bob died, with a non-zero probability."
+      }
+    ],
+    "source": "held_out"
+  },
+  {
+    "sentences": [
+      "A camera is a device that takes pictures (photographs)."
+    ],
+    "queries": [
+      {
+        "question": "What do pictures also known as?",
+        "expected_answer": "Photographs."
+      }
+    ],
+    "source": "held_out"
+  }
+]

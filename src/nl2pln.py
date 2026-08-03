@@ -1,7 +1,6 @@
 import os
 import dspy
 import json
-import re
 import logging
 import mlflow
 import traceback
@@ -11,63 +10,144 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 from textwrap import dedent
-from pettachainer import PeTTaChainer, get_language_spec
+from pettachainer import PeTTaChainer
 
-pln_spec = get_language_spec(llm_focused=True)
+# Module-level pln_spec.  Defaults to empty; callers (optimizer scripts,
+# eval_program.py, usage_example.py, etc.) set this from a chainer-
+# specific spec file (e.g. bootstrap/chainer_analysis.txt produced by
+# bootstrap_chainer.py) before constructing NL2PLNModule.  The content
+# is injected into the signature instruction (system-prompt slot) at
+# module construction and after every load(), so the LM still sees the
+# spec but it's rendered once per call rather than once per demo —
+# whereas storing pln_spec per-call as an InputField bloated prompts
+# at inference (e.g. 6 demos × 28KB = 173KB of duplicated content per
+# call).
+pln_spec = ""
+
+# Markers bracketing the auto-injected pln_spec section in the
+# signature instruction.  Used to make injection idempotent (re-
+# injection strips any prior section before adding a fresh one) and
+# to leave any user-provided instruction text around the section
+# untouched.
+_PLN_SPEC_BEGIN = "<!-- BEGIN_PLN_SPEC -->"
+_PLN_SPEC_END = "<!-- END_PLN_SPEC -->"
+
 
 
 def _build_evidence_summary(statements: List[str]) -> str:
-    cats = set()
-    cutes = set()
-    inpark = set()
-
-    for stmt in statements:
-        m_cat = re.search(r"\(Cat\s+([^\)\s]+)\)", stmt)
-        if m_cat:
-            cats.add(m_cat.group(1))
-        m_cute = re.search(r"\(Cute\s+([^\)\s]+)\)", stmt)
-        if m_cute:
-            cutes.add(m_cute.group(1))
-        m_park = re.search(r"\(InPark\s+([^\)\s]+)\s+([^\)\s]+)\)", stmt)
-        if m_park:
-            inpark.add((m_park.group(1), m_park.group(2)))
-
-    cat_and_cute = cats.intersection(cutes)
+    """Summarize evidence without assuming domain-specific predicates."""
     return (
-        f"Observed Cat instances: {len(cats)}; "
-        f"Observed Cute instances: {len(cutes)}; "
-        f"Observed Cat∩Cute instances: {len(cat_and_cute)}; "
-        f"Observed InPark facts: {len(inpark)}"
+        f"Observed PLN statements: {len(statements)}; "
+        f"unique statements: {len(set(statements))}"
     )
 
 class NL2PLNSingature(dspy.Signature):
-    """Convert natural language to PLN light statements and queries.
+    """
+    Convert natural language to PLN light statements and queries.
 
-    Follow `pln_spec` exactly and reuse predicates from `context` when possible.
+    Follow the PLN spec described at the top of these instructions
+    and reuse predicates from `context` when possible.
     """
     #Inputs
     sentences: List[str] = dspy.InputField(desc="Original natural language sentences")
     context: List[str] = dspy.InputField(desc="Contextual information")
-    pln_spec: str = dspy.InputField(desc="PLN light syntax and semantics specification")
 
     #Outputs
     statements: List[str] = dspy.OutputField(desc="PLN light statements to add to the knowledge base")
     queries: List[str] = dspy.OutputField(desc="PLN light queries for question answering")
 
+
 class NL2PLNModule(dspy.Module):
 
     def __init__(self):
-        self.nl2pln : dspy.Module = dspy.ChainOfThought(NL2PLNSingature)
+        self.nl2pln: dspy.Module = dspy.ChainOfThought(NL2PLNSingature)
+        self._inject_pln_spec()
 
-    def forward(self, sentences : List[str], queries: List[dict]):
-        base = self.nl2pln(sentences=sentences, context=[], pln_spec=pln_spec)
+    def _inject_pln_spec(self):
+        """
+        Inject the current module-level ``pln_spec`` content into the
+        signature instructions of every predictor.  Idempotent: strips
+        any prior auto-injected section first, then re-adds.  Also
+        strips legacy ``pln_spec`` keys from any loaded demos
+        (backward-compat cleanup for programs trained when pln_spec was
+        an InputField — those demos still carry full pln_spec snapshots
+        in their dicts).
+        """
+        for _, predictor in self.named_predictors():
+            instr = predictor.signature.instructions
+            instr = self._strip_pln_spec_section(instr)
+            if pln_spec:
+                instr = (
+                    f"{_PLN_SPEC_BEGIN}\n"
+                    f"## PLN spec\n\n{pln_spec}\n"
+                    f"{_PLN_SPEC_END}\n\n"
+                    f"{instr}"
+                )
+            predictor.signature = predictor.signature.with_instructions(instr)
+            self._strip_pln_spec_from_demos(predictor)
+
+    @staticmethod
+    def _strip_pln_spec_section(instr: str) -> str:
+        """
+        Remove any prior auto-injected pln_spec section, leaving the
+        rest of the instruction untouched.  No-op if the markers aren't
+        present.
+        """
+        begin = instr.find(_PLN_SPEC_BEGIN)
+        if begin == -1:
+            return instr
+        end = instr.find(_PLN_SPEC_END, begin)
+        if end == -1:
+            return instr
+        end_after = end + len(_PLN_SPEC_END)
+        before = instr[:begin]
+        after = instr[end_after:].lstrip("\n")
+        return before + after
+
+    @staticmethod
+    def _strip_pln_spec_from_demos(predictor) -> None:
+        """
+        Remove the legacy ``pln_spec`` key from saved demos.  Old
+        programs (pre-this-refactor) saved pln_spec as an InputField,
+        so each demo dict carries a full copy.  Removing pln_spec from
+        the signature stops it being rendered into prompts, but the
+        demo dicts still hold the data — strip it for cleanliness so
+        re-saving the program writes out lighter JSON too.
+        """
+        for demo in predictor.demos:
+            try:
+                if hasattr(demo, "_store") and "pln_spec" in demo._store:
+                    del demo._store["pln_spec"]
+                elif isinstance(demo, dict) and "pln_spec" in demo:
+                    del demo["pln_spec"]
+            except Exception:
+                pass
+
+    def load(self, path):
+        """
+        Load saved program state, then re-inject pln_spec.
+
+        DSPy's load_state restores the signature's instructions from the
+        saved JSON.  Old programs' saved instructions don't contain a
+        pln_spec section (it was a separate InputField), and even
+        new-format programs saved with one pln_spec may now want a
+        different one applied (e.g. user changed the global before
+        loading).  Re-injecting after load handles both cases.
+        """
+        super().load(path)
+        self._inject_pln_spec()
+
+    def forward(self, sentences: List[str], queries: List[dict]):
+        # pln_spec is no longer passed per-call — it's in the signature
+        # instructions, applied automatically on every LM call.
+        base = self.nl2pln(sentences=sentences, context=[])
         stmts = [] if base.statements is None else list(base.statements)
         seen = set(stmts)
         context_stmts = list(stmts)
 
         queries_pln = []
         for q in queries:
-            pln_q = self.nl2pln(sentences=[q['question']], context=context_stmts, pln_spec=pln_spec)
+            pln_q = self.nl2pln(sentences=[q['question']], context=context_stmts)
             q_stmts = [] if pln_q.statements is None else list(pln_q.statements)
             for s in q_stmts:
                 if s not in seen:
@@ -80,10 +160,20 @@ class NL2PLNModule(dspy.Module):
         return dspy.Prediction(statements=stmts, queries=queries_pln)
 
 class ProofEvaluatorSignature(dspy.Signature):
-    """Evaluate how well a proof answers a question and suggest improvements.
+    """
+    Evaluate how well a proof answers a question and suggest improvements.
 
     You are evaluating PLN (Probabilistic Logic Networks) proofs generated from natural language.
     Assess whether the proof correctly answers the question and provide constructive feedback.
+
+    If `constraints` is non-empty, the proof must additionally satisfy each
+    listed constraint (e.g. "STV strength in [0.3, 0.7]").  Constraints are
+    short, self-contained, machine-checkable claims about the proof's content;
+    verify each against the actual proof string.  A proof that answers the
+    question but violates the constraints should receive a reduced score
+    (roughly proportional to how many constraints are unsatisfied and how
+    central they are to the question's intent).  If `constraints` is empty,
+    score on expected_answer match alone.
     """
     # Inputs
     sentences: List[str] = dspy.InputField(desc="Original natural language sentences")
@@ -95,6 +185,11 @@ class ProofEvaluatorSignature(dspy.Signature):
     proof: str = dspy.InputField(desc="The proof result from running the query")
     proof_guidelines: str = dspy.InputField(desc="How to interpret proof artifacts from the reasoner")
     evidence_summary: str = dspy.InputField(desc="Compact count summary of observed evidence from statements")
+    constraints: List[str] = dspy.InputField(
+        desc='Optional list of additional constraints the proof should satisfy '
+             '(e.g. "STV strength in [0.3, 0.7]").  Empty list means no '
+             'additional constraints — score on expected_answer match alone.'
+    )
 
     # Outputs
     score: float = dspy.OutputField(desc="Score from 0.0 to 1.0 indicating how well the proof answers the question")
@@ -119,7 +214,10 @@ class ProofEvaluator(dspy.Module):
             - Only recommend changing statements/query when the proof truly fails to answer the asked question.
         """).strip()
 
-    def forward(self, sentences, question, expected_answer, pln_spec, statements, query, proof, evidence_summary):
+    def forward(
+        self, sentences, question, expected_answer, pln_spec, statements,
+        query, proof, constraints, evidence_summary,
+    ):
         return self.evaluate(
             sentences=sentences,
             question=question,
@@ -130,9 +228,17 @@ class ProofEvaluator(dspy.Module):
             proof=proof,
             proof_guidelines=self.proof_guidelines,
             evidence_summary=evidence_summary,
+            constraints=constraints,
         )
 
 def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pred_name=None, pred_trace=None):
+    # Fail fast on pred=None (upstream LM failure) — otherwise the broad except below silently returns 0.0.
+    if pred is None:
+        raise RuntimeError(
+            "difficulty_metric received pred=None — upstream LM call failed "
+            "(likely auth, quota, rate-limit, or network)."
+        )
+
     try:
         metta_handler = PeTTaChainer()
         evaluator = ProofEvaluator()
@@ -142,6 +248,23 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
         score = 0.0
         if pred.statements == [] or pred.statements is None:
             return dspy.Prediction(score=score, feedback="No pln statements found")
+
+        gold_queries = list(gold.queries or [])
+        pred_queries = pred.queries
+        if pred_queries is None or len(pred_queries) != len(gold_queries):
+            predicted_count = 0 if pred_queries is None else len(pred_queries)
+            return dspy.Prediction(
+                score=0.0,
+                feedback=(
+                    "Prediction did not generate exactly one query group per "
+                    f"question: expected {len(gold_queries)}, got {predicted_count}."
+                ),
+            )
+        if any(not isinstance(group, (list, tuple)) or not group for group in pred_queries):
+            return dspy.Prediction(
+                score=0.0,
+                feedback="Each question must produce a non-empty query group.",
+            )
 
         for stmt in pred.statements:
             try:
@@ -153,23 +276,31 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
                 )
             score += 0.001
 
+        # Inner query lists are conjunctive (witness sets for universal/cardinal claims), so run all per question.
         proofs = []
-        for qr in pred.queries:
-            try:
-                proofs.append(metta_handler.query(qr[0]))
-            except Exception as e:
-                return dspy.Prediction(
-                    score=score,
-                    feedback=f"""The query {qr[0]} did not follow the right syntax. Follow the pln light spec {pln_spec}. Details: {e}"""
-                )
-            score += 0.001
+        for qr in pred_queries:
+            qr_proofs = []
+            for q in qr:
+                try:
+                    qr_proofs.append(metta_handler.query(q))
+                except Exception as e:
+                    return dspy.Prediction(
+                        score=score,
+                        feedback=f"""The query {q} did not follow the right syntax. Follow the pln light spec {pln_spec}. Details: {e}"""
+                    )
+                score += 0.001
+            proofs.append(qr_proofs)
 
         total_score = 0.0
         feedback_details = []
         evidence_summary = _build_evidence_summary(pred.statements)
 
-        for q, query_pln, proof in zip(gold.queries, pred.queries, proofs):
-            proof_text = str(proof)
+        for q, query_pln, proof_list in zip(gold_queries, pred_queries, proofs):
+            formatted_proof = "\n".join(
+                f"Query: {qry}\nProof: {p}"
+                for qry, p in zip(query_pln, proof_list)
+            )
+            constraints = q.get('constraints') or []
             evaluation = evaluator(
                 sentences=gold.sentences,
                 question=q['question'],
@@ -177,7 +308,8 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
                 pln_spec=pln_spec,
                 statements=pred.statements,
                 query=query_pln,
-                proof=proof_text,
+                proof=formatted_proof,
+                constraints=constraints,
                 evidence_summary=evidence_summary,
             )
 
@@ -187,14 +319,16 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
             feedback_details.append(dedent(f"""
                 Question: '{q['question']}'
                 Expected: {q['expected_answer']}
-                Proof: {proof}
+                Constraints: {constraints}
+                Proofs:
+{formatted_proof}
                 Score: {eval_score}
                 Feedback: {evaluation.feedback}
                 Improved statements: {evaluation.improved_statements}
                 Improved query: {evaluation.improved_query}
             """))
 
-        n = len(pred.queries)
+        n = len(gold_queries)
         final_score = max(total_score / n if n > 0 else 0.0, 0.1)
 
         return dspy.Prediction(
@@ -202,6 +336,14 @@ def difficulty_metric(gold: dspy.Example, pred: dspy.Prediction, trace=None, pre
             feedback=f"Score: {total_score:.2f}/{n} questions. \n" + "\n".join(feedback_details)
         )
     except Exception as e:
+        # Re-raise LM-side errors (matched by class name to avoid importing litellm); semantic failures still score 0.0.
+        if type(e).__name__ in (
+            "RateLimitError", "AuthenticationError",
+            "APIConnectionError", "BadRequestError",
+            "ServiceUnavailableError", "APIError",
+            "Timeout", "InternalServerError",
+        ):
+            raise
         print(pred)
         print("Error occured in difficulty_metric:", e)
         traceback.print_exc()
