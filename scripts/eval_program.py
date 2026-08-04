@@ -107,7 +107,7 @@ def parse_args():
         help="Evaluate only the first N examples (for quick smoke tests)",
     )
     p.add_argument(
-        "--model", default="openai/gpt-5.4-mini",
+        "--model", default="deepseek/deepseek-v4-flash",
         help="LiteLLM model id used for both translator and judge",
     )
     p.add_argument(
@@ -116,8 +116,9 @@ def parse_args():
         help="Reasoning effort for reasoning-capable models",
     )
     p.add_argument(
-        "--max-tokens", type=int, default=8192,
-        help="Output token cap (default: 8192).  DSPy's underlying default is "
+        "--max-tokens", type=int, default=32768,
+        help="Output token cap (default: 32768, matching the optimizer entry points).  "
+             "DSPy's underlying default is "
              "~4000, which is borderline for reasoning models that consume "
              "tokens for reasoning before the final answer.  Bump higher for "
              "demo-heavy programs (long input prompts can also push reasoning "

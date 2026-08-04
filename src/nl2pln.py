@@ -1,8 +1,6 @@
-import os
 import dspy
 import json
 import logging
-import mlflow
 import traceback
 from pathlib import Path
 
@@ -358,16 +356,6 @@ def build_examples_from_file(filepath: str) -> List[dspy.Example]:
             dspy.Example(item).with_inputs("sentences", "queries")
         )
     return examples
-
-tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
-if tracking_uri:
-    mlflow.set_tracking_uri(uri=tracking_uri)
-    mlflow.set_experiment("DSPy-Optimization")
-    mlflow.dspy.autolog(
-        log_compiles=True,    # Track optimization process
-        log_evals=True,       # Track evaluation results
-        log_traces_from_compile=True  # Track program traces during optimization
-    )
 
 if __name__ == '__main__':
     #model = "openrouter/openai/gpt-5.1"

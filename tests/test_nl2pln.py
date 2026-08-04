@@ -90,3 +90,7 @@ def test_default_pln_spec_comes_from_pinned_pettachainer_package():
     ]
     assert instructions
     assert all(expected in instruction for instruction in instructions)
+
+
+def test_import_has_no_mlflow_side_effects():
+    assert "mlflow" not in nl2pln.__dict__
