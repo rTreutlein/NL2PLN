@@ -25,6 +25,73 @@ _PLN_SPEC_BEGIN = "<!-- BEGIN_PLN_SPEC -->"
 _PLN_SPEC_END = "<!-- END_PLN_SPEC -->"
 
 
+def _parenthesis_state(expr: str) -> tuple[int, int] | None:
+    """Return ``(balance, minimum_balance)`` outside quoted strings."""
+    balance = 0
+    minimum_balance = 0
+    in_string = False
+    escaped = False
+
+    for char in expr:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+
+        if char == '"':
+            in_string = True
+        elif char == "(":
+            balance += 1
+        elif char == ")":
+            balance -= 1
+            minimum_balance = min(minimum_balance, balance)
+
+    if in_string:
+        return None
+    return balance, minimum_balance
+
+
+def _normalize_pln_expression(expr: str) -> str:
+    """Repair only mechanically recoverable PLN parenthesis mistakes.
+
+    LMs occasionally omit the outer opening parenthesis and return
+    ``: proof ...`` instead of ``(: proof ...)``.  They also sometimes omit
+    closing parentheses or append extra closing parentheses.  Restore those
+    historical NL2PLN repairs here, before strict PeTTaChainer validation,
+    while leaving internally misaligned expressions untouched.
+    """
+    if not isinstance(expr, str):
+        return expr
+
+    original = expr.strip()
+    if not original:
+        return original
+
+    candidate = f"({original}" if original.startswith(":") else original
+    state = _parenthesis_state(candidate)
+    if state is None:
+        return original
+
+    balance, minimum_balance = state
+    if minimum_balance >= 0:
+        if balance > 0:
+            return candidate + ")" * balance
+        return candidate
+
+    # Only remove excess closers when every excess parenthesis is trailing
+    # and doing so produces a fully balanced expression.
+    excess = -balance
+    if excess > 0 and candidate.endswith(")" * excess):
+        repaired = candidate[:-excess]
+        if _parenthesis_state(repaired) == (0, 0):
+            return repaired
+
+    return candidate
+
 
 def _build_evidence_summary(statements: List[str]) -> str:
     """Summarize evidence without assuming domain-specific predicates."""
@@ -32,6 +99,7 @@ def _build_evidence_summary(statements: List[str]) -> str:
         f"Observed PLN statements: {len(statements)}; "
         f"unique statements: {len(set(statements))}"
     )
+
 
 class NL2PLNSingature(dspy.Signature):
     """
@@ -133,20 +201,29 @@ class NL2PLNModule(dspy.Module):
         # pln_spec is no longer passed per-call — it's in the signature
         # instructions, applied automatically on every LM call.
         base = self.nl2pln(sentences=sentences, context=[])
-        stmts = [] if base.statements is None else list(base.statements)
+        stmts = (
+            [] if base.statements is None
+            else [_normalize_pln_expression(stmt) for stmt in base.statements]
+        )
         seen = set(stmts)
         context_stmts = list(stmts)
 
         queries_pln = []
         for q in queries:
             pln_q = self.nl2pln(sentences=[q['question']], context=context_stmts)
-            q_stmts = [] if pln_q.statements is None else list(pln_q.statements)
+            q_stmts = (
+                [] if pln_q.statements is None
+                else [_normalize_pln_expression(stmt) for stmt in pln_q.statements]
+            )
             for s in q_stmts:
                 if s not in seen:
                     seen.add(s)
                     stmts.append(s)
                     context_stmts.append(s)
-            q_queries = [] if pln_q.queries is None else list(pln_q.queries)
+            q_queries = (
+                [] if pln_q.queries is None
+                else [_normalize_pln_expression(query) for query in pln_q.queries]
+            )
             queries_pln.append(q_queries)
 
         return dspy.Prediction(statements=stmts, queries=queries_pln)

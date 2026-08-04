@@ -34,6 +34,14 @@ class _FakeEvaluator:
         )
 
 
+class _FakeTranslator:
+    def __init__(self, responses):
+        self.responses = iter(responses)
+
+    def __call__(self, **kwargs):
+        return next(self.responses)
+
+
 def _gold(queries):
     return dspy.Example(sentences=["A fact."], queries=queries).with_inputs(
         "sentences", "queries"
@@ -94,3 +102,43 @@ def test_default_pln_spec_comes_from_pinned_pettachainer_package():
 
 def test_import_has_no_mlflow_side_effects():
     assert "mlflow" not in nl2pln.__dict__
+
+
+def test_normalize_pln_expression_repairs_recoverable_parentheses():
+    assert nl2pln._normalize_pln_expression(": proof (Fact A) (STV 1.0 1.0)") == (
+        "(: proof (Fact A) (STV 1.0 1.0))"
+    )
+    assert nl2pln._normalize_pln_expression("(: proof (Fact A) (STV 1.0 1.0)") == (
+        "(: proof (Fact A) (STV 1.0 1.0))"
+    )
+    assert nl2pln._normalize_pln_expression("(: $prf (Fact A) $tv))") == (
+        "(: $prf (Fact A) $tv)"
+    )
+
+
+def test_normalize_pln_expression_leaves_unsafe_input_untouched():
+    assert nl2pln._normalize_pln_expression("a)b)c") == "a)b)c"
+    quoted = '(: proof (Text "literal ) (") (STV 1.0 1.0))'
+    assert nl2pln._normalize_pln_expression(quoted) == quoted
+
+
+def test_module_normalizes_statements_context_and_queries():
+    module = nl2pln.NL2PLNModule()
+    module.nl2pln = _FakeTranslator([
+        dspy.Prediction(
+            statements=[": fact (Fact A) (STV 1.0 1.0)"],
+            queries=[],
+        ),
+        dspy.Prediction(
+            statements=["(: fact (Fact A) (STV 1.0 1.0))"],
+            queries=[": $prf (Fact A) $tv"],
+        ),
+    ])
+
+    prediction = module.forward(
+        sentences=["A is a fact."],
+        queries=[{"question": "Is A a fact?"}],
+    )
+
+    assert prediction.statements == ["(: fact (Fact A) (STV 1.0 1.0))"]
+    assert prediction.queries == [["(: $prf (Fact A) $tv)"]]
