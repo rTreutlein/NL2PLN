@@ -1,0 +1,563 @@
+[
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Named reference and anaphora",
+    "sentences": [
+      "Leila adopted a greyhound named Comet.",
+      "The animal sleeps beside the radiator."
+    ],
+    "queries": [
+      {
+        "question": "Who adopted Comet?",
+        "expected_answer": "Leila adopted Comet."
+      },
+      {
+        "question": "Where does Comet sleep?",
+        "expected_answer": "Beside the radiator."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Adjective scope and modification",
+    "sentences": [
+      "The museum placed a pale blue vase beside a pale curtain."
+    ],
+    "queries": [
+      {
+        "question": "What things are pale?",
+        "expected_answer": "The color blue and the curtain. In 'pale blue vase', pale modifies the color blue rather than directly describing the vase.",
+        "constraints": [
+          "Do not represent the vase itself as pale merely because its color is pale blue."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Part-whole property projection",
+    "sentences": [
+      "The lantern has an enchanted flame and a bronze handle."
+    ],
+    "queries": [
+      {
+        "question": "Is the lantern enchanted?",
+        "expected_answer": "It is reasonable to describe the lantern as enchanted because its salient flame is enchanted, with reasonably high but not absolute confidence."
+      },
+      {
+        "question": "Is the lantern bronze?",
+        "expected_answer": "Possibly, but not necessarily. A bronze handle is only weak evidence that the whole lantern is bronze.",
+        "constraints": [
+          "A whole-object bronze conclusion, if proposed, should have low strength and confidence rather than certainty."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Habitual aspect and current activity",
+    "sentences": [
+      "Nora always practiced the violin after dinner."
+    ],
+    "queries": [
+      {
+        "question": "What is the probability that Nora is practicing the violin right now?",
+        "expected_answer": "The strong habit makes it plausible, but the probability is far below certainty because the current time and whether the past habit continues are unknown.",
+        "constraints": [
+          "Distinguish a recurring habit from continuous activity at every instant.",
+          "Any inference to practicing now should have limited strength and confidence."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Single past event and current activity",
+    "sentences": [
+      "Nora practiced the violin once last winter."
+    ],
+    "queries": [
+      {
+        "question": "What is the probability that Nora is practicing the violin right now?",
+        "expected_answer": "A single event last winter provides only very weak evidence that Nora is practicing now, so probability and confidence should be low.",
+        "constraints": [
+          "Do not treat a single past event as a current event or a recurring habit."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Interval and modal numerical reasoning",
+    "sentences": [
+      "Between 30% and 45% of the library members chose electronic notices."
+    ],
+    "queries": [
+      {
+        "question": "Did more than 30% choose electronic notices?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Could 40% have chosen electronic notices?",
+        "expected_answer": "Yes, because 40% lies between 30% and 45%."
+      },
+      {
+        "question": "Must more than 40% have chosen electronic notices?",
+        "expected_answer": "No. The percentage could be between 30% and 40%."
+      },
+      {
+        "question": "Could 50% have chosen electronic notices?",
+        "expected_answer": "No, because 50% is above the stated upper bound."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Numerical approximation and vagueness",
+    "sentences": [
+      "Roughly 50 spectators remained in the hall."
+    ],
+    "queries": [
+      {
+        "question": "Could 48 spectators have remained?",
+        "expected_answer": "Yes, because 48 is close to 50."
+      },
+      {
+        "question": "Could 500 spectators have remained?",
+        "expected_answer": "No, because 500 is far outside a reasonable interpretation of roughly 50."
+      },
+      {
+        "question": "Could fewer than 50 spectators have remained?",
+        "expected_answer": "Yes. A nearby value such as 48 could satisfy the approximation."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Population base rate",
+    "sentences": [
+      "Twelve of the sixty trees in the orchard are infected with rust.",
+      "This pear tree is one of the orchard trees, and no other information distinguishes it from the others."
+    ],
+    "queries": [
+      {
+        "question": "What is the estimated chance that this pear tree is infected with rust?",
+        "expected_answer": "About 12 out of 60, or 20%, with confidence limited by the exchangeability assumption.",
+        "constraints": [
+          "Use the population base rate rather than asserting that the individual tree is certainly infected or certainly healthy."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Induction from observed instances",
+    "sentences": [
+      "Four swans observed at North Pond were all banded."
+    ],
+    "queries": [
+      {
+        "question": "Are all swans at North Pond banded?",
+        "expected_answer": "All observed swans were banded, so a universal generalization is supported only with low confidence because the sample is small.",
+        "constraints": [
+          "Do not represent the universal conclusion with high confidence."
+        ]
+      },
+      {
+        "question": "Is there at least one banded swan at North Pond?",
+        "expected_answer": "Yes."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Exceptive construction",
+    "sentences": [
+      "Every package in the loading bay weighs less than five kilograms, except Crate Z.",
+      "Parcel M is in the loading bay."
+    ],
+    "queries": [
+      {
+        "question": "Does Parcel M weigh less than five kilograms?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Does Crate Z weigh less than five kilograms?",
+        "expected_answer": "No."
+      },
+      {
+        "question": "Is Crate Z in the loading bay?",
+        "expected_answer": "Yes. The exception presupposes that Crate Z belongs to the relevant collection of packages."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Actual outcome versus capability",
+    "sentences": [
+      "Of all the competitors, only Ivo completed the obstacle course.",
+      "Lian was one of the competitors."
+    ],
+    "queries": [
+      {
+        "question": "Did Lian complete the obstacle course?",
+        "expected_answer": "No, because only Ivo completed it."
+      },
+      {
+        "question": "Does this prove that Lian was incapable of completing the obstacle course?",
+        "expected_answer": "No. The actual outcome does not establish what Lian was capable of doing.",
+        "constraints": [
+          "Do not conflate failure to complete the course with inability to complete it."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Universal requirement and unless",
+    "sentences": [
+      "Ravi, Mei, and Soren are all members of the council.",
+      "The proposal cannot pass unless every council member votes yes."
+    ],
+    "queries": [
+      {
+        "question": "Who must vote yes before the proposal can pass?",
+        "expected_answer": "Ravi, Mei, and Soren."
+      },
+      {
+        "question": "Can the proposal pass if Mei votes no?",
+        "expected_answer": "No."
+      },
+      {
+        "question": "Does everyone voting yes guarantee that the proposal passes?",
+        "expected_answer": "Not necessarily. Unanimous approval is stated as necessary, not sufficient.",
+        "constraints": [
+          "Preserve the direction of the necessary condition introduced by 'unless'."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Only scope from condition to restriction",
+    "sentences": [
+      "On evenings when the greenhouse heater runs, the caretaker grows nothing except orchids there."
+    ],
+    "queries": [
+      {
+        "question": "What does the caretaker grow in the greenhouse on evenings when the heater runs?",
+        "expected_answer": "Only orchids."
+      },
+      {
+        "question": "Does the sentence establish that the heater runs every evening?",
+        "expected_answer": "No."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Only scope as a necessary condition",
+    "sentences": [
+      "Mira visits the archive only on weekdays."
+    ],
+    "queries": [
+      {
+        "question": "If Mira visits the archive, what must be true about that day?",
+        "expected_answer": "It must be a weekday."
+      },
+      {
+        "question": "Does being a weekday prove that Mira visits the archive?",
+        "expected_answer": "No. Weekday status is necessary for a visit, not sufficient."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Idiom and literal interpretation",
+    "sentences": [
+      "At the reception, Elena broke the ice."
+    ],
+    "queries": [
+      {
+        "question": "Did Elena make the social interaction less awkward?",
+        "expected_answer": "Probably yes. This is the conventional, high-confidence idiomatic interpretation of 'broke the ice'."
+      },
+      {
+        "question": "Did Elena literally fracture frozen water?",
+        "expected_answer": "It is linguistically possible but weakly supported in this context, so the literal interpretation should have substantially lower confidence."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Lexical ambiguity",
+    "sentences": [
+      "A crane stood beside the dock."
+    ],
+    "queries": [
+      {
+        "question": "What kind of crane was beside the dock?",
+        "expected_answer": "The sentence is ambiguous between a bird and a lifting machine; neither interpretation is established with certainty.",
+        "constraints": [
+          "Do not commit with high confidence to either the bird or machine interpretation without additional context."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Capability versus current activity",
+    "sentences": [
+      "Seven technicians are licensed to operate the excavator.",
+      "At noon the excavator was idle."
+    ],
+    "queries": [
+      {
+        "question": "How many technicians are licensed to operate the excavator?",
+        "expected_answer": "Seven."
+      },
+      {
+        "question": "How many technicians were operating the excavator at noon?",
+        "expected_answer": "None, because the excavator was idle."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Transitive comparison",
+    "sentences": [
+      "The cedar is taller than the birch.",
+      "The clock tower is taller than the cedar."
+    ],
+    "queries": [
+      {
+        "question": "Is the birch shorter than the clock tower?",
+        "expected_answer": "Yes."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Comparison relative to a reference class",
+    "sentences": [
+      "The thermos is heavy for a coffee mug but light for a camping stove."
+    ],
+    "queries": [
+      {
+        "question": "Is the thermos heavy?",
+        "expected_answer": "It depends on the comparison class: heavy compared with a coffee mug, but light compared with a camping stove."
+      },
+      {
+        "question": "Is the thermos heavy compared with a coffee mug?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Is the thermos heavy compared with a camping stove?",
+        "expected_answer": "No; it is described as light for a camping stove."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Rule-derived negative conclusion",
+    "sentences": [
+      "Birds with a severely injured wing cannot fly.",
+      "Kira is a kestrel, and every kestrel is a bird.",
+      "Kira has a severely injured wing."
+    ],
+    "queries": [
+      {
+        "question": "Can Kira fly?",
+        "expected_answer": "No."
+      },
+      {
+        "question": "What kind of animal is Kira?",
+        "expected_answer": "Kira is a kestrel and therefore a bird."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Multi-hop class and property reasoning",
+    "sentences": [
+      "Basalt is a kind of rock.",
+      "All rocks are dense materials.",
+      "Every dense material sinks in Liquid Q."
+    ],
+    "queries": [
+      {
+        "question": "Does basalt sink in Liquid Q?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Is basalt a dense material?",
+        "expected_answer": "Yes."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Existential witness in a rule premise",
+    "sentences": [
+      "Every laboratory that employs a chemist stores safety goggles.",
+      "Laboratory K employs Dana.",
+      "Dana is a chemist."
+    ],
+    "queries": [
+      {
+        "question": "Does Laboratory K store safety goggles?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Which chemist does Laboratory K employ?",
+        "expected_answer": "Dana."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Conjunctive rule premise",
+    "sentences": [
+      "Anyone who is both trained and authorized may enter the archive vault.",
+      "Imani is trained and authorized."
+    ],
+    "queries": [
+      {
+        "question": "May Imani enter the archive vault?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Would being trained without authorization be sufficient to enter?",
+        "expected_answer": "This rule does not establish that training alone is sufficient; authorization is also required by the rule."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Negative ground observation",
+    "sentences": [
+      "The inspection confirmed that Valve R is not leaking."
+    ],
+    "queries": [
+      {
+        "question": "Is Valve R leaking?",
+        "expected_answer": "No.",
+        "constraints": [
+          "Represent the negative ground observation canonically as the positive leaking proposition with zero strength and high confidence, rather than wrapping the stored fact in Not."
+        ]
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Temporal reference across dates",
+    "sentences": [
+      "03.03.2027, Kai repaired the pump today."
+    ],
+    "queries": [
+      {
+        "question": "05.03.2027, What did Kai do two days ago?",
+        "expected_answer": "Kai repaired the pump."
+      },
+      {
+        "question": "05.03.2027, When did Kai repair the pump?",
+        "expected_answer": "Two days ago, on 03.03.2027."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Calendar arithmetic",
+    "sentences": [
+      "15.09.2026, the safety inspection happened in April 2026."
+    ],
+    "queries": [
+      {
+        "question": "15.09.2026, How many calendar months ago was the safety inspection?",
+        "expected_answer": "Five months ago."
+      },
+      {
+        "question": "In what year did the safety inspection happen?",
+        "expected_answer": "2026."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Cardinality across contained groups",
+    "sentences": [
+      "A desk in the office contains two pens.",
+      "A drawer in the same office contains three other pens."
+    ],
+    "queries": [
+      {
+        "question": "How many pens are contained in the office altogether?",
+        "expected_answer": "Five pens."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Pronoun resolution with causal context",
+    "sentences": [
+      "Leah lent a coat to Omar because he was cold."
+    ],
+    "queries": [
+      {
+        "question": "Who was cold?",
+        "expected_answer": "Omar."
+      },
+      {
+        "question": "Who lent the coat?",
+        "expected_answer": "Leah."
+      },
+      {
+        "question": "Who received the coat?",
+        "expected_answer": "Omar."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Rule with multiple consequences",
+    "sentences": [
+      "Every emergency drill activates the alarm and causes everyone in the building to evacuate.",
+      "Emergency Drill D occurred in Building B.",
+      "Tariq was in Building B."
+    ],
+    "queries": [
+      {
+        "question": "Did the alarm activate during Drill D?",
+        "expected_answer": "Yes."
+      },
+      {
+        "question": "Did Tariq evacuate Building B?",
+        "expected_answer": "Yes."
+      }
+    ]
+  },
+  {
+    "source": "human_generalization_test_draft",
+    "phenomenon": "Uncertain numerical measurement",
+    "sentences": [
+      "A temperature sensor assigns values of 18, 20, and 22 degrees Celsius with weights of 0.2, 0.5, and 0.3.",
+      "The cooling fan turns on whenever the measured temperature is greater than 21 degrees Celsius."
+    ],
+    "queries": [
+      {
+        "question": "Which temperature values does the sensor consider possible, and with what weights?",
+        "expected_answer": "18 degrees with weight 0.2, 20 degrees with weight 0.5, and 22 degrees with weight 0.3.",
+        "constraints": [
+          "Represent the uncertain temperature as a value distribution using ParticleFromPairs, not as STV strength."
+        ]
+      },
+      {
+        "question": "What is the probability that the cooling fan turns on?",
+        "expected_answer": "0.3, because only the 22-degree outcome exceeds 21 degrees.",
+        "constraints": [
+          "Derive the fan outcome from the temperature distribution and threshold rather than asserting certainty."
+        ]
+      }
+    ]
+  }
+]
