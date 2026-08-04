@@ -20,7 +20,7 @@ def test_gepa_pilot_defaults_match_the_baseline(monkeypatch):
     assert args.max_metric_calls == 250
     assert args.reflection_minibatch_size == 8
     assert args.score_threshold == 0.85
-    assert args.output == "programs/gepa_pilot.json"
+    assert args.output == "src/nl2pln_programs/gepa_pilot.json"
     assert args.enable_mlflow is False
     assert args.recover_state is False
 

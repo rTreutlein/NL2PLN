@@ -61,13 +61,13 @@ uv run python src/gepa_opt.py --recover-state
 
 # Compare the pilot and a fresh baseline under the same evaluator
 uv run python scripts/eval_program.py \
-    programs/gepa_pilot.json --baseline \
+    src/nl2pln_programs/gepa_pilot.json --baseline \
     --dataset data/all.json \
     --output artifacts/gepa_pilot_eval.json
 
 # Continue from a successful pilot with a larger budget
 uv run python src/gepa_opt.py \
-    --input programs/gepa_pilot.json \
+    --input src/nl2pln_programs/gepa_pilot.json \
     --max-metric-calls 1000 \
     --output programs/gepa.json
 ```
@@ -99,7 +99,9 @@ These generated artifacts are not used by the default training commands.
 
 ## Deploying an optimized program
 
-See `scripts/usage_example.py` for an end-to-end demo: load a saved
-program, run single-puzzle inference, and feed the resulting PLN to
-PeTTaChainer.  A bundled program (`programs/simba_all.json`) is included
-as a ready-made example.
+See `scripts/usage_example.py` for an end-to-end demo. Deployment instantiates
+`dspy.ChainOfThought(NL2PLNSingature)` directly and loads the packaged GEPA
+pilot predictor state from `nl2pln_programs`; `NL2PLNModule` remains the
+training/evaluation wrapper. The direct predictor accepts the input sentences
+and returns both PLN statements and queries in one call before the example
+feeds them to PeTTaChainer.

@@ -2233,7 +2233,7 @@ dependencies = [
 requires-dist = [
     { name = "dspy", specifier = "==3.2.1" },
     { name = "mlflow", specifier = "==3.14.0" },
-    { name = "pettachainer", git = "https://github.com/rTreutlein/PeTTaChainer.git?rev=64951f48cdeae7102468c85dabf8d42d2ef91d6d" },
+    { name = "pettachainer", git = "https://github.com/rTreutlein/PeTTaChainer.git?rev=5c58c93f42b456d42029565dacefed1ce7359861" },
     { name = "pytest", specifier = "==9.1.1" },
 ]
 
@@ -2673,7 +2673,7 @@ dependencies = [
 [[package]]
 name = "pettachainer"
 version = "0.1.0"
-source = { git = "https://github.com/rTreutlein/PeTTaChainer.git?rev=64951f48cdeae7102468c85dabf8d42d2ef91d6d#64951f48cdeae7102468c85dabf8d42d2ef91d6d" }
+source = { git = "https://github.com/rTreutlein/PeTTaChainer.git?rev=5c58c93f42b456d42029565dacefed1ce7359861#5c58c93f42b456d42029565dacefed1ce7359861" }
 dependencies = [
     { name = "petta" },
 ]

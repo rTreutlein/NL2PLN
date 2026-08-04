@@ -1,7 +1,7 @@
 """
 End-to-end deployment example for an optimized NL2PLN program.
 
-Loads `programs/simba_all.json` (the bundled optimized program), runs
+Loads the packaged GEPA pilot into a direct DSPy ChainOfThought predictor, runs
 single-puzzle inference on a hand-coded example, and feeds the resulting
 PLN statements/queries to PeTTaChainer to produce proofs.
 
@@ -11,9 +11,10 @@ use scripts/eval_program.py instead.
 Usage:
     python scripts/usage_example.py
     python scripts/usage_example.py --program programs/some_other.json
-    python scripts/usage_example.py --model openai/gpt-5.4-mini
+    python scripts/usage_example.py --model deepseek/deepseek-v4-flash
 """
 import argparse
+import json
 import pathlib
 import sys
 
@@ -26,9 +27,10 @@ def parse_args():
     p = argparse.ArgumentParser(
         description="Run a single-puzzle inference with a saved NL2PLN program"
     )
-    p.add_argument("--program", default="programs/simba_all.json",
-                   help="Path to the optimized program JSON")
-    p.add_argument("--model", default="openai/gpt-5.4-mini",
+    p.add_argument("--program", default=None,
+                   help="Optional path to an optimized training-module JSON; "
+                        "defaults to the packaged GEPA pilot")
+    p.add_argument("--model", default="deepseek/deepseek-v4-flash",
                    help="LiteLLM model id for the task LM "
                         "(should match the LM the program was optimized against)")
     p.add_argument("--reasoning-effort", default="high",
@@ -43,18 +45,14 @@ def main():
     args = parse_args()
 
     import dspy
-    from pettachainer import PeTTaChainer, get_language_spec
-    import nl2pln
-    from nl2pln import NL2PLNModule
+    from pettachainer import PeTTaChainer
+    from nl2pln import NL2PLNSingature
+    from nl2pln_programs import chain_of_thought_state, gepa_pilot_state
 
     # Configure the LM the program was optimized against.
     lm_kwargs = {"reasoning_effort": args.reasoning_effort} if args.reasoning_effort else {}
     lm_kwargs["max_tokens"] = args.max_tokens
     dspy.configure(lm=dspy.LM(args.model, **lm_kwargs))
-
-    # NL2PLN already defaults to this package-owned spec. Set it explicitly in
-    # the example to make the deployed program/chainer contract visible.
-    nl2pln.pln_spec = get_language_spec(llm_focused=True)
 
     # Hand-coded single-puzzle example.
     sentences = [
@@ -65,10 +63,17 @@ def main():
         {"question": "What is Fido?", "expected_answer": "An animal"},
     ]
 
-    # Load the optimized program.
-    print(f"Loading program from {args.program} ...")
-    module = NL2PLNModule()
-    module.load(args.program)
+    # Load only the trained predictor state. NL2PLNModule is the
+    # training/evaluation wrapper; deployment calls the signature directly.
+    translator = dspy.ChainOfThought(NL2PLNSingature)
+    if args.program:
+        program = json.loads(pathlib.Path(args.program).read_text(encoding="utf-8"))
+        state = chain_of_thought_state(program)
+        print(f"Loading program from {args.program} ...")
+    else:
+        state = gepa_pilot_state()
+        print("Loading packaged GEPA pilot ...")
+    translator.load_state(state)
 
     print("\n=== Input ===")
     print("Sentences:")
@@ -79,28 +84,27 @@ def main():
         print(f"  {q['question']}")
 
     # Run inference: NL → PLN.
-    pred = module(sentences=sentences, queries=queries)
+    pred = translator(
+        sentences=sentences + [query["question"] for query in queries],
+        context=[],
+    )
 
     print("\n=== Generated PLN ===")
     print("Statements (added to the chainer's KB):")
     for stmt in pred.statements:
         print(f"  {stmt}")
-    print("Queries (one inner list per question; inner queries are conjunctive):")
-    for q, qr_list in zip(queries, pred.queries):
-        print(f"  For '{q['question']}':")
-        for qr in qr_list:
-            print(f"    {qr}")
+    print("Queries:")
+    for query in pred.queries:
+        print(f"  {query}")
 
     # Apply: feed statements to a chainer instance, run each query.
     print("\n=== Chainer execution ===")
     chainer = PeTTaChainer()
     for stmt in pred.statements:
         chainer.add_atom(stmt)
-    for q, qr_list in zip(queries, pred.queries):
-        print(f"Question: {q['question']}")
-        for qr in qr_list:
-            print(f"  Query: {qr}")
-            print(f"  Proof: {chainer.query(qr)}")
+    for query in pred.queries:
+        print(f"  Query: {query}")
+        print(f"  Proof: {chainer.query(query)}")
 
 
 if __name__ == "__main__":

@@ -15,4 +15,7 @@ dependencies = [
 required-version = "==0.11.29"
 
 [tool.uv.sources]
-pettachainer = { git = "https://github.com/rTreutlein/PeTTaChainer.git", rev = "64951f48cdeae7102468c85dabf8d42d2ef91d6d" }
+pettachainer = { git = "https://github.com/rTreutlein/PeTTaChainer.git", rev = "5c58c93f42b456d42029565dacefed1ce7359861" }
+
+[tool.setuptools.package-data]
+nl2pln_programs = ["*.json"]

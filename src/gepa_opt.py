@@ -164,7 +164,7 @@ def parse_args():
     p.add_argument("--input", default=None,
                    help="Optional checkpoint to continue from (for example the GEPA "
                         "pilot); ignored silently if the file does not exist.")
-    p.add_argument("--output", default="programs/gepa_pilot.json",
+    p.add_argument("--output", default="src/nl2pln_programs/gepa_pilot.json",
                    help="Where to save the optimized program")
     # ---- logging ----
     p.add_argument("--log-dir", default="gepa_logs",
