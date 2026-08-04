@@ -66,8 +66,20 @@
     ],
     "queries": [
       {
-        "question": "Is it true that more than 60% of the students failed the exam?",
-        "expected_answer": "Yes (since 60% > 50% and 60% < 66.666%)"
+        "question": "Did more than 50% of the students fail the exam?",
+        "expected_answer": "Yes"
+      },
+      {
+        "question": "Could more than 60% of the students have failed the exam?",
+        "expected_answer": "Yes, because a percentage above 60% can still be below two-thirds."
+      },
+      {
+        "question": "Must more than 60% of the students have failed the exam?",
+        "expected_answer": "No. The failure rate could be between 50% and 60%, so this is not determined."
+      },
+      {
+        "question": "Could 70% of the students have failed the exam?",
+        "expected_answer": "No, because 70% is greater than two-thirds."
       }
     ]
   },
@@ -78,7 +90,7 @@
     ],
     "queries": [
       {
-        "question": "Could Alice have made it to the finish line?",
+        "question": "Did Alice make it?",
         "expected_answer": "No (since only Bob made it among the runners)"
       }
     ]
@@ -212,8 +224,8 @@
     ],
     "queries": [
       {
-        "question": "What bright objects do we have?",
-        "expected_answer": "A light and a red color"
+        "question": "What things are bright?",
+        "expected_answer": "The color red and the light. In 'bright red ball', bright modifies red rather than the ball itself."
       }
     ]
   },
@@ -224,7 +236,7 @@
     "queries": [
       {
         "question": "What is the probability that Bob is playing tennis now?",
-        "expected_answer": "The probablity should be around 5-20% with confidence that is not to high"
+        "expected_answer": "A strong past habit makes playing now plausible but far from certain. Roughly 5-20% is reasonable, with low confidence."
       }
     ]
   },
@@ -235,7 +247,7 @@
     "queries": [
       {
         "question": "What is the probability that Bob is swimming now?",
-        "expected_answer": "Higher than the one-time case; likely non-trivial but uncertain."
+        "expected_answer": "Habitual swimming makes swimming now plausible but far from certain. The probability should be non-trivial and well below certainty, with low confidence."
       }
     ]
   },
@@ -246,7 +258,7 @@
     "queries": [
       {
         "question": "What is the probability that Bob is swimming now?",
-        "expected_answer": "Lower than the always case and possibly quite low."
+        "expected_answer": "One unspecified past occurrence provides only weak evidence that Bob is swimming now, so probability and confidence should be low."
       }
     ]
   },
@@ -267,12 +279,13 @@
   },
   {
     "sentences": [
-      "The meeting won't happen unless everyone agrees."
+      "Bob, Alice, and Carol are all the meeting participants.",
+      "The meeting won't happen unless every participant agrees."
     ],
     "queries": [
       {
         "question": "Who has to agree for the meeting to happen?",
-        "expected_answer": "Everyone that is somewhat related to it."
+        "expected_answer": "Bob, Alice, and Carol. Every meeting participant must agree; agreement is necessary but may not be sufficient."
       }
     ]
   },
@@ -289,7 +302,7 @@
   },
   {
     "sentences": [
-      "10.10.2025, Bob went away in february."
+      "10.10.2025, Bob went away in February 2025."
     ],
     "queries": [
       {
@@ -324,11 +337,11 @@
     "queries": [
       {
         "question": "Is the dog magical?",
-        "expected_answer": "Yes"
+        "expected_answer": "Yes. Magical fur is salient enough to reasonably describe the dog as magical, with reasonably high confidence."
       },
       {
         "question": "Is the dog white?",
-        "expected_answer": "Unclear. Part of it is so a maybe something along the lines of (STV 0.2 0.5) there is a low probabilty but we aren't sure."
+        "expected_answer": "Possibly, but not necessarily. A white tail is weak part-to-whole evidence that the dog may be white, so strength and confidence should remain low."
       }
     ]
   },
@@ -345,12 +358,23 @@
   },
   {
     "sentences": [
-      "I only eat vegetables on days when I exercise."
+      "On days when I exercise, I eat nothing but vegetables."
     ],
     "queries": [
       {
-        "question": "On which days do you only eat vegetables?",
-        "expected_answer": "On days when I exercise."
+        "question": "What do I eat on days when I exercise?",
+        "expected_answer": "Only vegetables. Exercising on a day implies that I eat no non-vegetable food that day."
+      }
+    ]
+  },
+  {
+    "sentences": [
+      "The only days on which I eat vegetables are days when I exercise."
+    ],
+    "queries": [
+      {
+        "question": "If I eat vegetables on a certain day, what else must be true about that day?",
+        "expected_answer": "I exercise on that day. Eating vegetables on a day implies that it is an exercise day."
       }
     ]
   },
@@ -361,11 +385,11 @@
     "queries": [
       {
         "question": "Did Bob kick anything?",
-        "expected_answer": "Yes Bob kicked the bucket, with a non-zero probability."
+        "expected_answer": "Possibly. Under a literal interpretation Bob kicked a bucket, but this reading should have substantially lower confidence than the conventional idiom."
       },
       {
         "question": "Did Bob die?",
-        "expected_answer": "Yes Bob died, with a non-zero probability."
+        "expected_answer": "Probably yes. Dying is the conventional, high-confidence idiomatic interpretation of 'kicked the bucket'."
       }
     ]
   },

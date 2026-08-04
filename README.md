@@ -46,7 +46,7 @@ python src/mipro.py             # MIPROv2 — instructions + demos jointly
 Each accepts `--dataset` and `--pln-spec-file` for deliberate overrides. By
 default, neither is necessary.
 
-The recommended first run on the established 29-example set is a direct GEPA
+The recommended first run on the established 30-example set is a direct GEPA
 pilot. GEPA may rewrite the NL2PLN task instruction, but the packaged
 PeTTaChainer language specification is removed from reflection and reattached
 unchanged to every candidate:
