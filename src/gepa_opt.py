@@ -1,13 +1,10 @@
 """
-Optimize NL2PLNModule with GEPA — reflective evolution of the signature
-instruction.
+Optimize NL2PLNModule with GEPA — reflective evolution of the task instruction.
 
-GEPA is the heaviest of the optimizers in this repo: a reflection LM rewrites
-the instruction across many iterations based on what worked / didn't.  Higher
-ceiling than SIMBA's append-only mutation, but also higher drift risk and
-much higher cost (num_metric_calls dominates).  Typical workflow is
-GEPA-on-top-of-SIMBA: load a SIMBA-trained checkpoint via --input and let
-GEPA refine the (already-evolved) instruction further.
+The PeTTaChainer language specification is fixed input to this optimization:
+the custom proposer removes it before reflection and reattaches the exact
+package-provided text to every candidate.  GEPA therefore rewrites only the
+small NL2PLN task instruction and cannot drift the pinned PLN representation.
 
 Comparison with the other optimizer scripts in this repo:
   - bootstrapfewshot.py: demos only, instruction unchanged.  Lightest.
@@ -16,36 +13,67 @@ Comparison with the other optimizer scripts in this repo:
   - gepa_opt.py (this): reflective rewriting, highest iteration cost.
 
 Usage:
-    python src/gepa_opt.py
+    python src/gepa_opt.py                       # 250-call pilot
+    python src/gepa_opt.py --max-metric-calls 1000 --output programs/gepa.json
     python src/gepa_opt.py --input programs/simba.json
-    python src/gepa_opt.py --max-metric-calls 500 --score-threshold 0.85
 """
 import argparse
-import os
-import dspy
-import json
 import logging
-import mlflow
-from pprint import pformat
-from gepa.utils.stop_condition import MaxMetricCallsStopper, ScoreThresholdStopper
-from dspy.teleprompt import GEPA
-from dspy.utils.callback import BaseCallback
+import os
 from pathlib import Path
 
-from nl2pln import NL2PLNModule , difficulty_metric , build_examples_from_file
+import dspy
+import mlflow
+from dspy.teleprompt import GEPA
+from gepa.strategies.instruction_proposal import InstructionProposalSignature
+from gepa.utils.stop_condition import MaxMetricCallsStopper, ScoreThresholdStopper
+
 from logging_utils import setup_logging
+import nl2pln
+from nl2pln import NL2PLNModule, build_examples_from_file, difficulty_metric
 
 # GEPA's internal logger — preserved from the original script so its
 # reflection-step logs continue to flow through this configuration.
 logger = logging.getLogger(dspy.teleprompt.gepa.gepa.__name__)
 
 
+class ProtectedPLNSpecInstructionProposer:
+    """Run GEPA reflection only on the mutable task-instruction section."""
+
+    def __init__(self, reflection_lm):
+        self.reflection_lm = reflection_lm
+
+    def _call_lm(self, prompt: str) -> str:
+        response = self.reflection_lm(prompt)[0]
+        if isinstance(response, str):
+            return response
+        if isinstance(response, dict) and "text" in response:
+            return response["text"]
+        raise TypeError("GEPA reflection LM returned no text response")
+
+    def __call__(self, candidate, reflective_dataset, components_to_update):
+        updates = {}
+        for name in components_to_update:
+            mutable_instruction = NL2PLNModule._strip_pln_spec_section(
+                candidate[name]
+            )
+            proposal = InstructionProposalSignature.run(
+                lm=self._call_lm,
+                input_dict={
+                    "current_instruction_doc": mutable_instruction,
+                    "dataset_with_feedback": reflective_dataset[name],
+                },
+            )["new_instruction"]
+            updates[name] = NL2PLNModule._instruction_with_pln_spec(proposal)
+        return updates
+
+
 def parse_args():
     p = argparse.ArgumentParser(
-        description="Run GEPA optimization on NL2PLNModule (typically bootstraps from a SIMBA checkpoint)"
+        description="Run spec-protected GEPA optimization on NL2PLNModule"
     )
     # ---- LM config ----
-    p.add_argument("--model", default="openai/gpt-5.4-mini",
+    p.add_argument("--model", default="deepseek/deepseek-v4-flash",
                    help="LiteLLM model id used for the task LM")
     p.add_argument("--reflection-model", default=None,
                    help="LiteLLM model id for the REFLECTION LM (called to propose "
@@ -64,16 +92,17 @@ def parse_args():
                    help="Training dataset path (default: data/all.json)")
     p.add_argument("--valset", default=None,
                    help="Optional separate validation set path.  If unset, the "
-                        "trainset is reused as the valset (preserves the original "
-                        "behavior of this script).")
+                        "trainset is deliberately reused for in-sample candidate "
+                        "selection.")
     # ---- GEPA parameters ----
     p.add_argument("--num-threads", type=int, default=10,
                    help="Parallel LM calls during optimization")
-    p.add_argument("--max-metric-calls", type=int, default=1000,
-                   help="GEPA evaluation budget (total metric calls)")
-    p.add_argument("--reflection-minibatch-size", type=int, default=16,
+    p.add_argument("--max-metric-calls", type=int, default=250,
+                   help="GEPA evaluation budget (default: 250-call pilot; use "
+                        "1000 for the extended run)")
+    p.add_argument("--reflection-minibatch-size", type=int, default=8,
                    help="Minibatch size for GEPA reflective mutation")
-    p.add_argument("--score-threshold", type=float, default=0.9,
+    p.add_argument("--score-threshold", type=float, default=0.85,
                    help="Early-stop threshold: stop when a candidate scores >= this")
     p.add_argument("--seed", type=int, default=21,
                    help="Random seed for trainset shuffle (matches simba.py / bootstrapfewshot.py / mipro.py)")
@@ -85,9 +114,9 @@ def parse_args():
                    help="Optional pln_spec override file; by default use the "
                         "LLM spec shipped by the pinned PeTTaChainer package")
     p.add_argument("--input", default=None,
-                   help="Optional checkpoint to bootstrap from (typically a SIMBA "
-                        "checkpoint); ignored silently if the file does not exist.")
-    p.add_argument("--output", default="programs/gepa.json",
+                   help="Optional checkpoint to continue from (for example the GEPA "
+                        "pilot); ignored silently if the file does not exist.")
+    p.add_argument("--output", default="programs/gepa_pilot.json",
                    help="Where to save the optimized program")
     # ---- logging ----
     p.add_argument("--log-dir", default="gepa_logs",
@@ -98,6 +127,9 @@ def parse_args():
     p.add_argument("--log-file", default="/tmp/gepa.log",
                    help="Path to log file; mirrors stdout/stderr for Colab "
                         "where streaming cell output gets truncated.")
+    p.add_argument("--enable-mlflow", action="store_true",
+                   help="Enable MLflow using MLFLOW_TRACKING_URI. Disabled by "
+                        "default so a stale environment URI cannot block training.")
     return p.parse_args()
 
 
@@ -118,7 +150,11 @@ def main():
     dspy.configure(lm=task_lm)
 
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
-    if tracking_uri:
+    if args.enable_mlflow:
+        if not tracking_uri:
+            raise ValueError(
+                "--enable-mlflow requires MLFLOW_TRACKING_URI to be set"
+            )
         mlflow.set_tracking_uri(uri=tracking_uri)
         mlflow.set_experiment("DSPy-Optimization")
         mlflow.dspy.autolog(
@@ -152,8 +188,9 @@ def main():
         valset = build_examples_from_file(args.valset)
         print(f"  Loaded {len(valset)} validation examples from {args.valset}")
     else:
-        # Preserve the original behavior of using the trainset as the valset.
+        # Deliberately optimize the coupled all.json set as a whole for now.
         valset = trainset
+        print("  Reusing the training set for candidate selection (in-sample run)")
 
     module = NL2PLNModule()
     if args.input:
@@ -183,12 +220,15 @@ def main():
     teleprompter = GEPA(
         metric=difficulty_metric,
         reflection_lm=reflection_lm,
+        instruction_proposer=ProtectedPLNSpecInstructionProposer(reflection_lm),
         num_threads=args.num_threads,
         max_metric_calls=args.max_metric_calls,
         reflection_minibatch_size=args.reflection_minibatch_size,
+        use_merge=False,
         track_stats=True,
         track_best_outputs=True,
         log_dir=args.log_dir,
+        seed=args.seed,
         gepa_kwargs={"stop_callbacks": [
             MaxMetricCallsStopper(args.max_metric_calls),
             ScoreThresholdStopper(args.score_threshold),
@@ -202,6 +242,17 @@ def main():
         trainset=trainset,
         valset=valset,
     )
+    # Canonicalize once more before serialization and fail if any optimizer
+    # path managed to remove or duplicate the fixed package specification.
+    for _, predictor in module.named_predictors():
+        instruction = NL2PLNModule._instruction_with_pln_spec(
+            predictor.signature.instructions
+        )
+        if nl2pln.pln_spec and instruction.count(nl2pln.pln_spec) != 1:
+            raise RuntimeError(
+                "GEPA candidate did not preserve exactly one packaged PLN spec"
+            )
+        predictor.signature = predictor.signature.with_instructions(instruction)
     module.save(str(output_path))
     print(f"  Saved optimized program to {output_path}")
 

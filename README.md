@@ -46,6 +46,33 @@ python src/mipro.py             # MIPROv2 — instructions + demos jointly
 Each accepts `--dataset` and `--pln-spec-file` for deliberate overrides. By
 default, neither is necessary.
 
+The recommended first run on the established 29-example set is a direct GEPA
+pilot. GEPA may rewrite the NL2PLN task instruction, but the packaged
+PeTTaChainer language specification is removed from reflection and reattached
+unchanged to every candidate:
+
+```bash
+# 250 metric calls, DeepSeek V4 Flash, data/all.json
+uv run python src/gepa_opt.py
+
+# Compare the pilot and a fresh baseline under the same evaluator
+uv run python scripts/eval_program.py \
+    programs/gepa_pilot.json --baseline \
+    --dataset data/all.json \
+    --output artifacts/gepa_pilot_eval.json
+
+# Continue from a successful pilot with a larger budget
+uv run python src/gepa_opt.py \
+    --input programs/gepa_pilot.json \
+    --max-metric-calls 1000 \
+    --output programs/gepa.json
+```
+
+Until a separate split is introduced, GEPA deliberately uses `all.json` for
+both training and candidate selection. Scores from this phase are in-sample;
+the immediate target is finding an instruction that improves the coupled set
+without trading one example's gain for regressions elsewhere.
+
 Evaluate a saved program against the same established dataset:
 
 ```bash

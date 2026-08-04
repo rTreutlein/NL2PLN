@@ -134,17 +134,24 @@ class NL2PLNModule(dspy.Module):
         in their dicts).
         """
         for _, predictor in self.named_predictors():
-            instr = predictor.signature.instructions
-            instr = self._strip_pln_spec_section(instr)
-            if pln_spec:
-                instr = (
-                    f"{_PLN_SPEC_BEGIN}\n"
-                    f"## PLN spec\n\n{pln_spec}\n"
-                    f"{_PLN_SPEC_END}\n\n"
-                    f"{instr}"
-                )
+            instr = self._instruction_with_pln_spec(
+                predictor.signature.instructions
+            )
             predictor.signature = predictor.signature.with_instructions(instr)
             self._strip_pln_spec_from_demos(predictor)
+
+    @staticmethod
+    def _instruction_with_pln_spec(instruction: str) -> str:
+        """Attach the current fixed PLN spec to a mutable task instruction."""
+        instruction = NL2PLNModule._strip_pln_spec_section(instruction)
+        if not pln_spec:
+            return instruction
+        return (
+            f"{_PLN_SPEC_BEGIN}\n"
+            f"## PLN spec\n\n{pln_spec}\n"
+            f"{_PLN_SPEC_END}\n\n"
+            f"{instruction}"
+        )
 
     @staticmethod
     def _strip_pln_spec_section(instr: str) -> str:
