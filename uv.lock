@@ -2224,16 +2224,24 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dspy" },
-    { name = "mlflow" },
     { name = "pettachainer" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mlflow" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dspy", specifier = "==3.2.1" },
-    { name = "mlflow", specifier = "==3.14.0" },
     { name = "pettachainer", git = "https://github.com/rTreutlein/PeTTaChainer.git?rev=5c58c93f42b456d42029565dacefed1ce7359861" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mlflow", specifier = "==3.14.0" },
     { name = "pytest", specifier = "==9.1.1" },
 ]
 

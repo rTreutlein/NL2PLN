@@ -6,9 +6,13 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "dspy==3.2.1",
+    "pettachainer",
+]
+
+[dependency-groups]
+dev = [
     "mlflow==3.14.0",
     "pytest==9.1.1",
-    "pettachainer",
 ]
 
 [tool.uv]
