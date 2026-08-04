@@ -22,6 +22,7 @@ def test_gepa_pilot_defaults_match_the_baseline(monkeypatch):
     assert args.score_threshold == 0.85
     assert args.output == "programs/gepa_pilot.json"
     assert args.enable_mlflow is False
+    assert args.recover_state is False
 
 
 def test_gepa_proposer_rewrites_only_the_mutable_instruction(monkeypatch):
@@ -64,4 +65,49 @@ def test_gepa_proposer_rewrites_only_the_mutable_instruction(monkeypatch):
     assert updated.count(nl2pln._PLN_SPEC_END) == 1
     assert nl2pln.NL2PLNModule._strip_pln_spec_section(updated) == (
         "Improved mutable task instruction."
+    )
+
+
+def test_recover_gepa_program_saves_best_persisted_candidate(
+    monkeypatch, tmp_path
+):
+    module = nl2pln.NL2PLNModule()
+    name, _ = next(iter(module.named_predictors()))
+    improved = nl2pln.NL2PLNModule._instruction_with_pln_spec(
+        "Recovered task instruction."
+    )
+
+    class FakeResult:
+        best_idx = 1
+        best_candidate = {name: improved}
+        val_aggregate_scores = [0.5, 0.9]
+        total_metric_calls = 241
+
+    monkeypatch.setattr(
+        gepa_opt.GEPAState,
+        "load",
+        lambda log_dir: object(),
+    )
+    monkeypatch.setattr(
+        gepa_opt.GEPAResult,
+        "from_state",
+        lambda state, run_dir: FakeResult(),
+    )
+    output = tmp_path / "recovered.json"
+
+    result = gepa_opt.recover_gepa_program(
+        module=module,
+        log_dir=tmp_path,
+        output_path=output,
+    )
+
+    assert result.best_idx == 1
+    assert output.exists()
+    restored = nl2pln.NL2PLNModule()
+    restored.load(str(output))
+    _, predictor = next(iter(restored.named_predictors()))
+    instruction = predictor.signature.instructions
+    assert instruction.count(nl2pln.pln_spec) == 1
+    assert nl2pln.NL2PLNModule._strip_pln_spec_section(instruction) == (
+        "Recovered task instruction."
     )

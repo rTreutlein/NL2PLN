@@ -55,6 +55,10 @@ unchanged to every candidate:
 # 250 metric calls, DeepSeek V4 Flash, data/all.json
 uv run python src/gepa_opt.py
 
+# If the process exits after GEPA persisted its result but before saving the
+# DSPy program, reconstruct the best candidate without new LM or metric calls
+uv run python src/gepa_opt.py --recover-state
+
 # Compare the pilot and a fresh baseline under the same evaluator
 uv run python scripts/eval_program.py \
     programs/gepa_pilot.json --baseline \

@@ -25,6 +25,8 @@ from pathlib import Path
 import dspy
 import mlflow
 from dspy.teleprompt import GEPA
+from gepa.core.result import GEPAResult
+from gepa.core.state import GEPAState
 from gepa.strategies.instruction_proposal import InstructionProposalSignature
 from gepa.utils.stop_condition import MaxMetricCallsStopper, ScoreThresholdStopper
 
@@ -66,6 +68,52 @@ class ProtectedPLNSpecInstructionProposer:
             )["new_instruction"]
             updates[name] = NL2PLNModule._instruction_with_pln_spec(proposal)
         return updates
+
+
+def _canonicalize_program_spec(module: NL2PLNModule) -> None:
+    """Reattach and verify exactly one copy of the configured PLN spec."""
+    for _, predictor in module.named_predictors():
+        instruction = NL2PLNModule._instruction_with_pln_spec(
+            predictor.signature.instructions
+        )
+        if nl2pln.pln_spec and instruction.count(nl2pln.pln_spec) != 1:
+            raise RuntimeError(
+                "GEPA candidate did not preserve exactly one packaged PLN spec"
+            )
+        predictor.signature = predictor.signature.with_instructions(instruction)
+
+
+def recover_gepa_program(
+    module: NL2PLNModule,
+    log_dir: Path,
+    output_path: Path,
+):
+    """Rebuild and save GEPA's best program from its persisted optimizer state."""
+    state = GEPAState.load(str(log_dir))
+    result = GEPAResult.from_state(state, run_dir=str(log_dir))
+    candidate = result.best_candidate
+    predictors = dict(module.named_predictors())
+
+    if set(candidate) != set(predictors):
+        raise RuntimeError(
+            "GEPA state predictors do not match the current NL2PLN module: "
+            f"state={sorted(candidate)}, module={sorted(predictors)}"
+        )
+
+    for name, instruction in candidate.items():
+        predictor = predictors[name]
+        predictor.signature = predictor.signature.with_instructions(instruction)
+
+    _canonicalize_program_spec(module)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    module.save(str(output_path))
+    print(
+        f"  Recovered GEPA candidate {result.best_idx} with validation score "
+        f"{result.val_aggregate_scores[result.best_idx]:.6f} after "
+        f"{result.total_metric_calls} metric calls"
+    )
+    print(f"  Saved recovered program to {output_path}")
+    return result
 
 
 def parse_args():
@@ -130,6 +178,9 @@ def parse_args():
     p.add_argument("--enable-mlflow", action="store_true",
                    help="Enable MLflow using MLFLOW_TRACKING_URI. Disabled by "
                         "default so a stale environment URI cannot block training.")
+    p.add_argument("--recover-state", action="store_true",
+                   help="Recover and save the best candidate from LOG_DIR without "
+                        "performing any LM or metric calls")
     return p.parse_args()
 
 
@@ -138,6 +189,30 @@ def main():
 
     setup_logging(args.log_file, args.log_level)
     print(f"  Logging to {args.log_file} (level={args.log_level})")
+
+    # Override pln_spec from file if requested. NL2PLNModule.forward() reads
+    # `pln_spec` from the module-level constant in nl2pln.py, so monkey-patching
+    # that attribute changes what every subsequent .forward() call sees.
+    if args.pln_spec_file:
+        pln_spec_path = Path(args.pln_spec_file)
+        if pln_spec_path.exists():
+            new_spec = pln_spec_path.read_text(encoding="utf-8")
+            nl2pln.pln_spec = new_spec
+            print(f"  Overrode pln_spec from {pln_spec_path} ({len(new_spec):,} chars)")
+        else:
+            logger.warning("pln_spec file %s not found; using default", pln_spec_path)
+
+    if args.recover_state:
+        module = NL2PLNModule()
+        if args.input:
+            module.load(args.input)
+            print(f"  Loaded checkpoint from {args.input}")
+        recover_gepa_program(
+            module=module,
+            log_dir=Path(args.log_dir),
+            output_path=Path(args.output),
+        )
+        return
 
     lm_kwargs = {"reasoning_effort": args.reasoning_effort} if args.reasoning_effort else {}
     lm_kwargs["max_tokens"] = args.max_tokens
@@ -162,19 +237,6 @@ def main():
             log_evals=True,       # Track evaluation results
             log_traces_from_compile=True  # Track program traces during optimization
         )
-
-    # Override pln_spec from file if requested. NL2PLNModule.forward() reads
-    # `pln_spec` from the module-level constant in nl2pln.py, so monkey-patching
-    # that attribute changes what every subsequent .forward() call sees.
-    if args.pln_spec_file:
-        pln_spec_path = Path(args.pln_spec_file)
-        if pln_spec_path.exists():
-            new_spec = pln_spec_path.read_text(encoding="utf-8")
-            import nl2pln
-            nl2pln.pln_spec = new_spec
-            print(f"  Overrode pln_spec from {pln_spec_path} ({len(new_spec):,} chars)")
-        else:
-            logger.warning("pln_spec file %s not found; using default", pln_spec_path)
 
     trainset = build_examples_from_file(args.dataset)
     print(f"  Loaded {len(trainset)} training examples from {args.dataset}")
@@ -242,17 +304,7 @@ def main():
         trainset=trainset,
         valset=valset,
     )
-    # Canonicalize once more before serialization and fail if any optimizer
-    # path managed to remove or duplicate the fixed package specification.
-    for _, predictor in module.named_predictors():
-        instruction = NL2PLNModule._instruction_with_pln_spec(
-            predictor.signature.instructions
-        )
-        if nl2pln.pln_spec and instruction.count(nl2pln.pln_spec) != 1:
-            raise RuntimeError(
-                "GEPA candidate did not preserve exactly one packaged PLN spec"
-            )
-        predictor.signature = predictor.signature.with_instructions(instruction)
+    _canonicalize_program_spec(module)
     module.save(str(output_path))
     print(f"  Saved optimized program to {output_path}")
 
